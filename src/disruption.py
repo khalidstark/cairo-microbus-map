@@ -52,7 +52,10 @@ P = pd.read_parquet("data/processed/cells.parquet"); pop = P["pop"].values
 cxy = np.c_[P.lon * kx, P.lat * ky]; cell_stop = tree.query(cxy)[1]; dmin = tree.query(cxy)[0]
 rng = np.random.default_rng(5); org = rng.choice(P.index[P["pop"] >= 800].values, 1200, replace=False)
 res = {}; per_cell = {}
+import os
+CELLS_ONLY = bool(os.environ.get("CELLS_ONLY"))
 for pname, prof in PROFILES.items():
+    if CELLS_ONLY and pname != "general": continue
     for sname, raw in scen.items():
         nraw = prof["f"](raw); net = router.Net(raw=nraw, walk_ms=prof["walk"], max_xfer=prof["xf"])
         dest_walk = dmin * 1.3 / prof["walk"]; reach = np.zeros(len(org))
@@ -62,16 +65,18 @@ for pname, prof in PROFILES.items():
             tau, par = net.run(o, 8 * 3600); best = np.min(np.vstack(tau), axis=0)
             reach[n] = pop[(best[cell_stop] + dest_walk - 8 * 3600 <= 2700) & (dest_walk <= prof["acc"] * 1.3 / prof["walk"])].sum()
         per_cell[(pname, sname)] = reach; print(pname, sname, round(np.average(reach, weights=pop[org])), flush=True)
-base_by = {p: per_cell[(p, "baseline")] for p in PROFILES}; w = pop[org]
+base_by = {p: per_cell[(p, "baseline")] for p in PROFILES if (p, "baseline") in per_cell}; w = pop[org]
 out = {"meta": meta, "n_origin_cells": len(org), "origin_pop": float(w.sum()), "table": []}
 for (pname, sname), r in per_cell.items():
     b = base_by[pname]; loss = b - r; connected = b > 0
     out["table"].append(dict(profile=pname, scenario=sname, mean_reach=float(np.average(r, weights=w)), base_mean_reach=float(np.average(b, weights=w)),
         pct_loss=float(100 * (1 - np.average(r, weights=w) / max(np.average(b, weights=w), 1))), share_pop_losing_gt10pct=float(w[connected & (loss > 0.1 * b)].sum() / max(w[connected].sum(), 1)),
         share_pop_losing_gt50pct=float(w[connected & (loss > 0.5 * b)].sum() / max(w[connected].sum(), 1)), pop_losing_gt10pct=float(w[connected & (loss > 0.1 * b)].sum())))
-json.dump(out, open("data/processed/disruption.json", "w"), indent=1)
+if not CELLS_ONLY: json.dump(out, open("data/processed/disruption.json", "w"), indent=1)
 cells = pd.DataFrame(dict(lat=P.lat.values[org], lon=P.lon.values[org], pop=w, base=base_by["general"]))
-for sname in scen:
-    if sname != "baseline": cells["loss_" + sname[:12].replace(" ", "_")] = base_by["general"] - per_cell[("general", sname)]
+KEYS = ["baseline", "m1", "m2", "m3", "trunk", "b1", "b2", "b3", "b4"]
+for k, sname in zip(KEYS, scen):
+    if sname != "baseline": cells["loss_" + k] = base_by["general"] - per_cell[("general", sname)]
 cells.to_parquet("data/processed/disruption_cells.parquet")
+if CELLS_ONLY: sys.exit(0)
 print(pd.DataFrame(out["table"]).round(3).to_string())

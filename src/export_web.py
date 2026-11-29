@@ -20,7 +20,7 @@ def scan_export(src, dst, label):
     return len(feats)
 if __name__ == "__main__":
     print(scan_export("data/processed/scan_hex_worldpop.json", "web/data/scan_clusters.geojson", "TfC hexagons x WorldPop"))
-    T = json.load(open("data/processed/tod_model.json")); json.dump(T, open("web/data/tod.json", "w"))
+    
 
 def gap_export():
     S = json.load(open("data/processed/gap/gap_summary_base.json")); h = S["headline"]
@@ -32,3 +32,25 @@ def gap_export():
     for n in ("districts", "od"):
         open(f"web/data/gap_{n}.geojson", "w").write(open(f"data/processed/gap/gap_{n}_base.geojson").read())
 if __name__ == "__main__": gap_export()
+
+def disruption_export():
+    D = json.load(open("data/processed/disruption.json")); C = pd.read_parquet("data/processed/disruption_cells.parquet")
+    scen = [("Metro line 1 down", "m1"), ("Metro line 2 down", "m2"), ("Metro line 3 down", "m3"), ("Downtown metro trunk", "trunk"), ("Bus corridor 1", "b1"), ("Bus corridor 2", "b2"), ("Bus corridor 3", "b3"), ("Bus corridor 4", "b4")]
+    cols = {c: c for c in C.columns if c.startswith("loss_")}; feats = []
+    keys = sorted(cols)  # order of scenarios as written
+    names = [s["scenario"] for s in D["table"] if s["profile"] == "general" and s["scenario"] != "baseline"]
+    for _, r in C.iterrows():
+        pr = {"pop": int(r["pop"]), "base": int(r.base)}
+        for nm, col in zip(names, [c for c in C.columns if c.startswith("loss_")]): pr["l_" + {"Metro line 1 down": "m1", "Metro line 2 down": "m2", "Metro line 3 down": "m3"}.get(nm, "trunk" if nm.startswith("Downtown") else "b" + nm.split()[2])] = int(max(r[col], 0) // 1000)
+        feats.append({"type": "Feature", "properties": pr, "geometry": {"type": "Point", "coordinates": [round(r.lon, 4), round(r.lat, 4)]}})
+    json.dump({"type": "FeatureCollection", "features": feats}, open("web/data/disruption_cells.geojson", "w"))
+    json.dump(D, open("web/data/disruption.json", "w"))
+if __name__ == "__main__": disruption_export()
+
+
+def tod_export():
+    T = json.load(open("data/processed/tod_model.json")); P = json.load(open("data/processed/calibration_profile.json"))
+    T["tfc_raw_profile_vs_midday"] = {str(round(int(k) / 3600, 2)): v for k, v in P["tfc_raw_profile_vs_midday"].items()}
+    T["old_calibration_factors"] = {str(round(int(k) / 3600, 2)): v for k, v in json.load(open("data/processed/time_factors.json")).items()}
+    json.dump(T, open("web/data/tod.json", "w"))
+if __name__ == "__main__": tod_export()
