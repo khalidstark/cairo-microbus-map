@@ -197,7 +197,7 @@ function paintTheme() {
   map.setPaintProperty('r-pts', 'circle-color', d ? '#0c1016' : '#fff');
   map.setPaintProperty('r-pts', 'circle-stroke-color', d ? '#fff' : '#14110c');
   map.setPaintProperty('hl-case', 'line-color', d ? '#fff' : '#14110c');
-  if (map.getLayer('desert-fill')) map.setPaintProperty('desert-fill', 'fill-opacity', d ? .5 : .55);
+  if (map.getLayer('desert-fill')) map.setPaintProperty('desert-fill', 'fill-opacity', d ? .4 : .42);
 }
 /* animated dash flow */
 const SEQ = [[0, 4, 3], [.5, 4, 2.5], [1, 4, 2], [1.5, 4, 1.5], [2, 4, 1], [2.5, 4, .5], [3, 4, 0], [0, .5, 3, 3.5], [0, 1, 3, 3], [0, 1.5, 3, 2.5], [0, 2, 3, 2], [0, 2.5, 3, 1.5], [0, 3, 3, 1], [0, 3.5, 3, .5]];
@@ -212,7 +212,7 @@ async function tryOptional() {
   const [desert, kpis, gaps] = await Promise.all([tryJson('data/desert.geojson'), tryJson('data/kpis.json'), tryJson('data/gaps.geojson')]);
   if (desert && desert.features) {
     map.addSource('desert', { type: 'geojson', data: desert });
-    map.addLayer({ id: 'desert-fill', type: 'fill', source: 'desert', layout: { visibility: 'none' }, paint: { 'fill-opacity': .55, 'fill-color': ['interpolate', ['linear'], ['coalesce', ['get', 'desert_score'], 0], 0, '#fde9a8', 35, '#f9a65a', 70, '#e0533d', 100, '#7a1230'] } }, 'l-bus');
+    map.addLayer({ id: 'desert-fill', type: 'fill', source: 'desert', layout: { visibility: 'none' }, paint: { 'fill-opacity': .42, 'fill-color': ['interpolate', ['linear'], ['coalesce', ['get', 'desert_score'], 0], 0, '#fde9a8', 35, '#f9a65a', 70, '#e0533d', 100, '#b01e3c'] } }, 'l-bus');
     S.hasDesert = true; setToggleAvail('desert', true);
     $('#distCard .pending')?.remove();
   }

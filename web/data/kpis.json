@@ -438,14 +438,6 @@
    "est_vehicle_need": 140
   },
   {
-   "district": "10 Ramadan 2",
-   "anchor": "Adly Mansour",
-   "pop_unserved": 82704.6,
-   "dist_to_anchor_km": 30.2,
-   "est_daily_riders": 20700.0,
-   "est_vehicle_need": 124
-  },
-  {
    "district": "Bulaq Al-DakrUr",
    "anchor": "Cairo University",
    "pop_unserved": 66271.1,
@@ -462,28 +454,12 @@
    "est_vehicle_need": 97
   },
   {
-   "district": "Imbaba",
-   "anchor": "Al-Tawfikia",
-   "pop_unserved": 59583.0,
-   "dist_to_anchor_km": 18.9,
-   "est_daily_riders": 14900.0,
-   "est_vehicle_need": 89
-  },
-  {
    "district": "Hilwan",
    "anchor": "Helwan",
    "pop_unserved": 48017.5,
    "dist_to_anchor_km": 5.3,
    "est_daily_riders": 12000.0,
    "est_vehicle_need": 72
-  },
-  {
-   "district": "Shibin al-Qanatir",
-   "anchor": "New El-Marg",
-   "pop_unserved": 44333.4,
-   "dist_to_anchor_km": 13.9,
-   "est_daily_riders": 11100.0,
-   "est_vehicle_need": 67
   },
   {
    "district": "Minshat Nasir",
@@ -499,14 +475,6 @@
    "pop_unserved": 32738.4,
    "dist_to_anchor_km": 3.3,
    "est_daily_riders": 8200.0,
-   "est_vehicle_need": 49
-  },
-  {
-   "district": "Imbaba",
-   "anchor": "Al-Tawfikia",
-   "pop_unserved": 32510.3,
-   "dist_to_anchor_km": 14.9,
-   "est_daily_riders": 8100.0,
    "est_vehicle_need": 49
   },
   {
@@ -540,54 +508,6 @@
    "dist_to_anchor_km": 4.4,
    "est_daily_riders": 6200.0,
    "est_vehicle_need": 37
-  },
-  {
-   "district": "Al-Ahram",
-   "anchor": "Faisal",
-   "pop_unserved": 19110.6,
-   "dist_to_anchor_km": 3.9,
-   "est_daily_riders": 4800.0,
-   "est_vehicle_need": 29
-  },
-  {
-   "district": "Ashmun",
-   "anchor": "Shobra Al-Kheima",
-   "pop_unserved": 15766.0,
-   "dist_to_anchor_km": 32.0,
-   "est_daily_riders": 3900.0,
-   "est_vehicle_need": 24
-  },
-  {
-   "district": "Al Salam",
-   "anchor": "Adly Mansour",
-   "pop_unserved": 14930.1,
-   "dist_to_anchor_km": 2.5,
-   "est_daily_riders": 3700.0,
-   "est_vehicle_need": 23
-  },
-  {
-   "district": "Qalyub",
-   "anchor": "New El-Marg",
-   "pop_unserved": 14763.7,
-   "dist_to_anchor_km": 12.8,
-   "est_daily_riders": 3700.0,
-   "est_vehicle_need": 23
-  },
-  {
-   "district": "6 October-2",
-   "anchor": "Bulaq Al-Dakrour",
-   "pop_unserved": 14368.7,
-   "dist_to_anchor_km": 28.2,
-   "est_daily_riders": 3600.0,
-   "est_vehicle_need": 22
-  },
-  {
-   "district": "Badrashain",
-   "anchor": "Tora El-Asmant",
-   "pop_unserved": 13729.2,
-   "dist_to_anchor_km": 7.5,
-   "est_daily_riders": 3400.0,
-   "est_vehicle_need": 21
   }
  ]
 }

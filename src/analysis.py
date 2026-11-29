@@ -28,7 +28,7 @@ for c, d in des[des.cl >= 0].groupby("cl"):
     dd = hav(lat, lon, anchors.lat.values, anchors.lon.values); i = int(dd.argmin())
     gaps.append({"cluster": int(c), "pop_unserved": float(pop), "cells": len(d), "lat": lat, "lon": lon, "dist_to_anchor_km": float(dd[i]), "anchor": anchors.iloc[i]["name"], "alat": float(anchors.iloc[i].lat), "alon": float(anchors.iloc[i].lon),
                  "district": d.district.mode().iloc[0]})
-G = pd.DataFrame(gaps).sort_values("pop_unserved", ascending=False).head(25)
+G = pd.DataFrame(gaps); G = G[G.dist_to_anchor_km <= 12].sort_values("pop_unserved", ascending=False).head(15)  # feeders longer than 12 km are not feeders
 # demand assumptions (flagged): 1.0 daily transit trips per resident, 25% captured by a new feeder
 G["est_daily_riders"] = (G.pop_unserved * 1.0 * 0.25).round(-2)
 G["est_vehicle_need"] = np.ceil(G.est_daily_riders / (14 * 12)).astype(int)  # 14-seat microbus ~12 loaded trips/day equivalent (assumption)

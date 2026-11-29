@@ -1,5 +1,5 @@
 """Cross-validate src/router.py against Conveyal R5 (via r5py) on random OD pairs. Run with a venv that has r5py + geopandas.
-Usage: python scripts/validate_r5.py   (needs data/raw/pbf/egypt-latest.osm.pbf)"""
+Usage: python scripts/validate_r5.py   (needs data/raw/pbf/cairo.osm.pbf)"""
 import sys, datetime, json, numpy as np, pandas as pd, geopandas as gpd
 from shapely.geometry import Point
 sys.argv += ["--max-memory", "6G"]
@@ -9,7 +9,7 @@ net = router.Net(); rng = np.random.default_rng(11)
 P = pd.read_parquet("data/processed/popgrid.parquet"); P = P[(P["pop"] > 1500)]
 n = 120; i = rng.choice(len(P), n); j = rng.choice(len(P), n)
 O = P.iloc[i][["lon", "lat"]].values; D = P.iloc[j][["lon", "lat"]].values
-tn = r5py.TransportNetwork("data/raw/pbf/egypt-latest.osm.pbf", ["data/processed/cairo_multimodal_gtfs.zip"])
+tn = r5py.TransportNetwork("data/raw/pbf/cairo.osm.pbf", ["data/processed/cairo_multimodal_gtfs.zip"])
 dep = datetime.datetime(2026, 12, 6, 8, 0)
 rows = []
 for k in range(n):

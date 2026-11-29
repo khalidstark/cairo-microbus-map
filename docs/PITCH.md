@@ -1,0 +1,41 @@
+# Cairo Microbus Map: pitch (GIW26, Track 1: Multimodal / Smart Navigation)
+
+## Problem
+Greater Cairo (about 21 M people inside our study box) moves mostly on informal microbuses and minibuses. Google Maps-style planners show the metro and almost nothing else, so riders learn routes by word of mouth, planners cannot see where service is missing, and nobody can combine microbus + metro + walking into one trip with a fare.
+
+## Data (real only)
+* **Transport for Cairo / World Bank 2019 GTFS**: 602 routes, 2,222 stops, 9,810 trips, 15,500 route-km (both directions), 6 operator types (orange 14-seat, 8-seat, 29-seat coop, CTA bus, CTA minibus, Mwasalat Misr).
+* **OSM metro** L1-L3 (83 stations), **WorldPop** 100 m population, **geoBoundaries** districts, **TomTom** historical-traffic routing (440 calls) for peak/off-peak calibration, fares from Giza/Cairo governorate reporting and metro tiers (modelled microbus fare, flagged).
+* Full list and what we could *not* get: `docs/DATA_SOURCES.md`, `docs/DATA_QUALITY.md`.
+
+## Method (docs/METHOD.md, docs/OR_MODEL.md)
+1. Clean and merge into one **validated multimodal GTFS** (0 errors, MobilityData validator). 1,685 impossible legs re-timed; calendar re-dated; fixes logged.
+2. **TomTom calibration**: TfC says the 08:00 peak is 12% *faster* than midday; TomTom predicts the real slow period is 17:30 (+25% vs night). Run times rescaled per window. An ML model to predict route congestion **failed honest cross-validation** (R2 = -0.41 vs mean baseline), so we use the transparent rule.
+3. **Own frequency-based RAPTOR** (Python + JavaScript twin running in the browser, 3-17 ms per query), outputs fastest / fewest transfers / cheapest with fares. Cross-checked: 0 mismatches Python vs JS (60 pairs), vs Dijkstra on a time-dependent graph, and vs Conveyal R5 (see METHOD.md).
+4. **Spatial analysis**: population within 400/800 m of a stop, 45-minute reach by transit for 5,056 origin cells, transit-desert score, district table, step-free coverage, network graph metrics.
+5. **OR models**: MILP max-coverage stop siting (proved optimal, 150 stops cover 2.2 M people vs 0.23 M random), MILP route rationalisation (12-17% below greedy), square-root-rule frequency allocation.
+
+## Results (headline, all reproducible)
+* Only **48%** of residents live within 400 m of a mapped stop, **73%** within 800 m; **5.7 M** people have no mapped stop within 800 m. Inside districts the survey reached: 51% / 77%.
+* Worst districts by people without a stop within 800 m: Imbaba (0.49 M), Qanatir Al-Khayriyya (0.45 M), Badrashain (0.43 M), Qalyub (0.39 M), Auseem (0.39 M), Al Khanka (0.36 M). Several of these (e.g. Ashmun, Shibin al-Qanatir) have **zero** mapped stops: survey gaps as much as service gaps.
+* The network is hub-dominated: 94% of stops lie on trunks with 4+ routes; 37% of bus patterns have a near-duplicate (>= 70% shared stop clusters) route.
+* **Accessibility gap**: 13 of 602 routes carry any wheelchair flag; counting metro as step-free, only 17% of residents are within 400 m of step-free service (34% within 800 m).
+* Peak vs off-peak: the same trip gets 5-25% slower between midday and 17:30 once TomTom's profile is applied.
+* Proposed feeder corridors (`web/data/gaps.geojson`): 15 clusters of 66k-920k unserved residents joined to the nearest hub or metro station.
+
+## Business model (docs/BUSINESS_MODEL.md, reviewed critically)
+Not a venture business on its own. Credible path: **donor/government-funded open data + B2G planning tool** (transit-desert and rationalisation reports for governorates, TfC, CTA), second leg an **API/refresh retainer** for navigation and ride-hailing apps, with fare-payment and ads as options. Comparables: Moovit (~$900M exit, scale + data), Swvl (large SPAC valuation, $1.3M profit FY2025), Digital Matatus / Trufi (grant funded). SOM about $0.1-0.5M/yr (assumption). Kill risks: no institutional owner for updates, unclear rights to the 2019 data (and the 2016 metro feed is non-commercial), Google/Moovit ingesting it free, driver hostility.
+
+## 10-minute video storyboard
+| Time | Scene | Visual |
+|---|---|---|
+| 0:00-0:45 | Hook: "Most Cairenes ride a bus that is not on any map." Zoom out from a Google-style metro-only map to our orange bundle of 605 routes. | Map reveal, line widths by frequency |
+| 0:45-1:45 | The data: TfC GTFS, metro, population, TomTom; what we did not get. | Source cards, DATA_SOURCES table |
+| 1:45-3:15 | Live demo: click Giza Square to City Stars; fastest 71 min with 4 boardings vs 105 min single ride at 16 EGP; toggle Peak/Midday/Evening/Night. | Web app, itinerary chips |
+| 3:15-4:15 | Journey two: Helwan to Heliopolis by metro M1+M3; show fare tiers. | Animated route flow |
+| 4:15-5:30 | The surprise: TfC vs TomTom time-of-day disagreement; ML failure shown honestly. | Two curves, CV table |
+| 5:30-6:45 | Transit-desert map and district table; 5.7 M with no stop; survey-gap caveat. | Heat layer, KPI cards |
+| 6:45-7:45 | OR models: MILP places 150 stops, 2.2 M people; rationalisation; frequency allocation. | Gap lines, bar compare |
+| 7:45-8:30 | Accessibility gap: 13 of 602 routes flagged. | Step-free coverage figure |
+| 8:30-9:30 | Business model: B2G + API, honest verdict and risks. | Revenue/risks slide |
+| 9:30-10:00 | Close: validated feed, reproducible repo, next step = GPS-trace refresh with drivers (Digital Matatus style). | Repo, QR |
