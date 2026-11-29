@@ -1,0 +1,122 @@
+{
+ "stops": 2305,
+ "stop_clusters_150m": 1202,
+ "routes": 605,
+ "patterns": 1096,
+ "route_graph_components": 1,
+ "largest_component_routes": 605,
+ "isolated_routes": 0,
+ "route_graph_density": 0.1774122927042855,
+ "mean_transfer_options_per_route": 107.15702479338843,
+ "pattern_pairs_with_jaccard>=0.7_different_route": 326,
+ "patterns_in_such_pairs": 400,
+ "share_patterns_in_duplicate_pairs": 0.3669724770642202,
+ "mean_share_of_stops_on_trunks(>=4 routes)": 0.9412466226355299,
+ "top_hubs": [
+  {
+   "cluster": 70,
+   "n_routes": 109,
+   "name": "Abd Al Moneim Riad",
+   "lat": 30.049727600000004,
+   "lon": 31.2330623
+  },
+  {
+   "cluster": 53,
+   "n_routes": 103,
+   "name": "Abbasseya",
+   "lat": 30.073178500000004,
+   "lon": 31.28507025
+  },
+  {
+   "cluster": 1343,
+   "n_routes": 88,
+   "name": "Electricity Distribution Co - Isaaf",
+   "lat": 30.054049111111112,
+   "lon": 31.237679
+  },
+  {
+   "cluster": 1026,
+   "n_routes": 85,
+   "name": "Criminal Evidence Registery - Abaseyya",
+   "lat": 30.0716788,
+   "lon": 31.287295400000005
+  },
+  {
+   "cluster": 2244,
+   "n_routes": 85,
+   "name": "Ghamra",
+   "lat": 30.068266800000004,
+   "lon": 31.264440999999998
+  },
+  {
+   "cluster": 2242,
+   "n_routes": 78,
+   "name": "Ahmed Oraby - Ramses",
+   "lat": 30.0573258,
+   "lon": 31.2418924
+  },
+  {
+   "cluster": 2097,
+   "n_routes": 77,
+   "name": "The Egyptian Lawyers Association",
+   "lat": 30.052374,
+   "lon": 31.237604
+  },
+  {
+   "cluster": 1885,
+   "n_routes": 76,
+   "name": "Al Laimoon Bridge",
+   "lat": 30.06162927272727,
+   "lon": 31.246768909090907
+  },
+  {
+   "cluster": 1216,
+   "n_routes": 74,
+   "name": "Giza Bridge - End - Cairo University",
+   "lat": 30.016112500000002,
+   "lon": 31.21323883333333
+  },
+  {
+   "cluster": 2245,
+   "n_routes": 71,
+   "name": "Al Demerdash Metro Station",
+   "lat": 30.07718125,
+   "lon": 31.277147749999997
+  },
+  {
+   "cluster": 160,
+   "n_routes": 68,
+   "name": "Ahmed Maher Teaching Hospital",
+   "lat": 30.0397815,
+   "lon": 31.250337000000002
+  },
+  {
+   "cluster": 1018,
+   "n_routes": 67,
+   "name": "Coptic Hospital",
+   "lat": 30.063486,
+   "lon": 31.252033
+  },
+  {
+   "cluster": 461,
+   "n_routes": 67,
+   "name": "Al Mohandes Insurance - Ramses",
+   "lat": 30.0665275,
+   "lon": 31.259846000000003
+  },
+  {
+   "cluster": 958,
+   "n_routes": 66,
+   "name": "Cairo Security Directorate (Modereyet Amn Al Qahera)",
+   "lat": 30.0437345,
+   "lon": 31.252673
+  },
+  {
+   "cluster": 1429,
+   "n_routes": 65,
+   "name": "Lotfy Al Sayed St - Masr Wal Sudan St",
+   "lat": 30.07459,
+   "lon": 31.272902
+  }
+ ]
+}
