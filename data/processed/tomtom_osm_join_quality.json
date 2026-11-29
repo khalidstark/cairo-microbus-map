@@ -1,0 +1,24 @@
+{
+ "n_labelled": 60,
+ "label_counts": {
+  "f": 39,
+  "w": 12,
+  "p": 9
+ },
+ "labelled_by": "the analysing agent, from overlays of TomTom segment (red) over best OSM candidate (blue); no field check",
+ "share_full": 0.65,
+ "share_partial": 0.15,
+ "share_wrong": 0.2,
+ "raw_score_ece_partial_counts_correct": 0.26220679311766787,
+ "raw_score_ece_partial_counts_wrong": 0.15648766938579026,
+ "isotonic_cv_ece_partial_counts_correct": 0.06198727539061551,
+ "isotonic_cv_ece_partial_counts_wrong": 0.05085192938909786,
+ "mid_band_score_0p5_0p85_labels": {
+  "f": 23,
+  "p": 4
+ },
+ "accuracy_3class_cv": 0.7333333333333333,
+ "conformal_80_set_coverage_resub": 0.8166666666666667,
+ "conformal_80_mean_set_size": 1.15,
+ "note": "n=60 is small: intervals are wide; segments from TomTom flow tile zoom 14 are long (median ~6 km) so 'partial' is common. Use: only transfer segment speed to an OSM way when calibrated P(full) high; we use TomTom travel times from the routing API (no edge join needed) for all headline numbers."
+}

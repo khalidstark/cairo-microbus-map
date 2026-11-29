@@ -33,6 +33,6 @@ def route(pts, depart, mode="car", with_geom=False, all_times=False):
     s = o["routes"][0]["summary"]; res = dict(len_m=s["lengthInMeters"], time_s=s["travelTimeInSeconds"], free_s=s.get("noTrafficTravelTimeInSeconds"), hist_s=s.get("historicTrafficTravelTimeInSeconds"))
     if with_geom: res["geom"] = [(p["latitude"], p["longitude"]) for l in o["routes"][0]["legs"] for p in l["points"]]
     return res
-def flow(lat, lon):
-    o = _cached("f", "https://api.tomtom.com/traffic/services/4/flowSegmentData/absolute/10/json", {"point": f"{lat:.5f},{lon:.5f}", "unit": "KMPH"})
+def flow(lat, lon, zoom=14):
+    o = _cached("f", f"https://api.tomtom.com/traffic/services/4/flowSegmentData/absolute/{zoom}/json", {"point": f"{lat:.5f},{lon:.5f}", "unit": "KMPH"})
     return o.get("flowSegmentData")

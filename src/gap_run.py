@@ -4,10 +4,12 @@ import sys, pickle, numpy as np, pandas as pd
 from multiprocessing import Pool
 sys.path.insert(0, "src"); import router
 NETP = sys.argv[1] if len(sys.argv) > 1 else "data/processed/network.json"
+NSAMP = int(sys.argv[3]) if len(sys.argv) > 3 else 4500; SLN = 1500  # trips (of the sample) that also get the slow straight-line policy
 OUT = sys.argv[2] if len(sys.argv) > 2 else "data/processed/gap/gap_trips_base.parquet"
 WALK = 1.25
 T = pd.read_parquet("data/raw/gap_trips.parquet"); ACC = pickle.load(open("data/raw/gap_access.pkl", "rb"))
 net = None
+IDX = np.sort(np.random.default_rng(2).choice(len(T), min(NSAMP, len(T)), replace=False)); SAMPLE_POS = {int(i): k for k, i in enumerate(np.random.default_rng(3).permutation(IDX))}
 def init():
     global net; net = router.Net(NETP)
 def pick(i, side, K=None, R=1500):
@@ -44,16 +46,17 @@ def work(i):
         out[name] = d
         if name == "K3":
             for pen in (300, 600): out[f"K3p{pen}"] = plan(pick(i, "o", K, R), pick(i, "d", K, R), t0, pen)
-    oa = net.access(r.olat, r.olon); da = net.access(r.dlat, r.dlon)
-    out["SL800"] = plan(oa, da, t0)
+    if SAMPLE_POS[i] < SLN:
+        oa = net.access(r.olat, r.olon); da = net.access(r.dlat, r.dlon); out["SL800"] = plan(oa, da, t0)
+    else: out["SL800"] = None
     return i, out
 if __name__ == "__main__":
-    with Pool(5, initializer=init) as P: res = dict(P.imap_unordered(work, range(len(T)), chunksize=50))
+    with Pool(5, initializer=init) as P: res = dict(P.imap_unordered(work, [int(i) for i in IDX], chunksize=20))
     rows = []
-    for i in range(len(T)):
+    for i in [int(i) for i in IDX]:
         row = dict(tid=int(T.tid[i]))
         for v, d in res[i].items():
-            if d is None: row[f"{v}_ok"] = False; continue
+            if d is None: row[f"{v}_ok"] = False if (v != "SL800" or SAMPLE_POS[i] < SLN) else np.nan; continue
             row[f"{v}_ok"] = True
             for k, x in d.items(): row[f"{v}_{k}"] = x
         rows.append(row)
