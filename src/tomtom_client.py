@@ -22,11 +22,12 @@ def _cached(tag, url, params, sleep=0.3):
     if out.get("error") not in (429, "fail"): json.dump(out, open(fp, "w"))
     with open("data/raw/tomtom_calls_map2.log", "a") as f: f.write(f"{time.strftime('%F %T')} {url.split('/')[-3] if 'calculate' in url else 'flow'} {'ok' if 'error' not in out else out['error']}\n")
     time.sleep(sleep); return out
-def route(pts, depart, mode="car", with_geom=False):
+def route(pts, depart, mode="car", with_geom=False, all_times=False):
     """pts: [(lat,lon),...]; returns dict(len_m,time_s,free_s,hist_s[,geom])"""
     loc = ":".join(f"{a:.6f},{b:.6f}" for a, b in pts)
     prm = {"traffic": "true", "departAt": depart, "routeType": "fastest", "travelMode": mode}
     if with_geom: prm["routeRepresentation"] = "polyline"
+    if all_times: prm["computeTravelTimeFor"] = "all"
     o = _cached("r", f"https://api.tomtom.com/routing/1/calculateRoute/{loc}/json", prm)
     if "routes" not in o: return None
     s = o["routes"][0]["summary"]; res = dict(len_m=s["lengthInMeters"], time_s=s["travelTimeInSeconds"], free_s=s.get("noTrafficTravelTimeInSeconds"), hist_s=s.get("historicTrafficTravelTimeInSeconds"))

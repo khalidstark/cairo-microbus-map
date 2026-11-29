@@ -5,21 +5,23 @@ from scipy.spatial import cKDTree
 from common import hav, microbus_fare, metro_fare
 WALK_MS, DETOUR, MAX_ACCESS, MAX_XFER, MAX_WAIT, K = 1.25, 1.3, 800.0, 400.0, 1800.0, 4
 class Net:
-    def __init__(self, path="data/processed/network.json"):
-        n = json.load(open(path)); self.raw = n; self.stops = n["stops"]; self.pats = n["patterns"]
+    def __init__(self, path="data/processed/network.json", raw=None, walk_ms=WALK_MS, max_xfer=MAX_XFER):
+        """raw: pre-built network dict (disruption scenarios); walk_ms / max_xfer: slower-walker profiles (default = product values)."""
+        self.walk_ms = walk_ms; self.max_xfer = max_xfer
+        n = raw if raw is not None else json.load(open(path)); self.raw = n; self.stops = n["stops"]; self.pats = n["patterns"]
         self.lat = np.array([s["lat"] for s in self.stops]); self.lon = np.array([s["lon"] for s in self.stops])
         self.kx = 111.32 * math.cos(math.radians(30.05)); self.xy = np.c_[self.lon * self.kx * 1000, self.lat * 110.57 * 1000]
         self.tree = cKDTree(self.xy)
         self.xfer = [[] for _ in self.stops]
-        for i, js in enumerate(self.tree.query_ball_point(self.xy, MAX_XFER / DETOUR)):
+        for i, js in enumerate(self.tree.query_ball_point(self.xy, max_xfer / DETOUR)):
             for j in js:
-                if j != i: self.xfer[i].append((j, float(np.hypot(*(self.xy[i] - self.xy[j]))) * DETOUR / WALK_MS))
+                if j != i: self.xfer[i].append((j, float(np.hypot(*(self.xy[i] - self.xy[j]))) * DETOUR / walk_ms))
         self.sp = {}  # stop -> [(pat, pos)]
         for pi, p in enumerate(self.pats):
             for k, s in enumerate(p["stops"]): self.sp.setdefault(s, []).append((pi, k))
     def access(self, lat, lon, maxd=MAX_ACCESS):
         x, y = lon * self.kx * 1000, lat * 110.57 * 1000
-        return [(j, float(np.hypot(*(self.xy[j] - (x, y)))) * DETOUR / WALK_MS) for j in self.tree.query_ball_point([x, y], maxd / DETOUR)]
+        return [(j, float(np.hypot(*(self.xy[j] - (x, y)))) * DETOUR / self.walk_ms) for j in self.tree.query_ball_point([x, y], maxd / DETOUR)]
     def window(self, p, t):
         for w in p["wins"]:
             if w["s"] <= t < w["e"]: return w
