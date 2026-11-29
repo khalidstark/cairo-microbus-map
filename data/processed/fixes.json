@@ -29,6 +29,11 @@
    "fix": "metro_stations_from_osm",
    "affected": 83,
    "note": "Metro L1-L3 stops from OSM route relations 421705/421706/17625746; L3 relation ends at Cairo University (OSM mapping incomplete vs. full 34 stations)"
+  },
+  {
+   "fix": "tomtom_time_of_day_calibration",
+   "affected": 222804,
+   "note": "Run times scaled per window by factors {23400: 1.2648, 28800: 1.1308, 32400: 1.0606, 39600: 1.0237, 46800: 1.0318, 54000: 1.0473, 61200: 1.0467, 68400: 0.9531, 75600: 0.8939}"
   }
  ],
  "metro_speed_kmh": 37.23181059850571,

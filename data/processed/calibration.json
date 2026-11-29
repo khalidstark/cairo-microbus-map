@@ -1,0 +1,37 @@
+{
+ "summary": {
+  "n_patterns": 88,
+  "median_car_kmh_night": 37.47278410941061,
+  "median_car_kmh_peak08": 33.71777340933413,
+  "median_car_kmh_pm17": 29.62911608731655,
+  "median_bus_kmh_tfc_midday": 17.20265154121224,
+  "median_tfc_over_tomtom_midday": 1.6472610080166556,
+  "median_tomtom_ratio_vs_night": {
+   "am_peak08": 1.0902724726254136,
+   "midday13": 1.0898237695349806,
+   "pm_peak17": 1.2456182129929512,
+   "evening21": 1.0460041511339124
+  },
+  "median_tfc_ratio_vs_midday": {
+   "am_peak08": 0.8829197929423869,
+   "midday13": 1.0,
+   "pm_peak17": 1.0708711056609268,
+   "evening21": 1.0772926852864786
+  },
+  "tfc_profile_identical_across_routes": false,
+  "tfc_ratio_am_std": 0.1293973006661807
+ },
+ "ml": {
+  "target": "TomTom 17:30 / 03:00 travel-time ratio per route",
+  "cv": "GroupKFold(5) by 0.1-degree location cell",
+  "n": 88,
+  "target_mean": 1.2689338267977168,
+  "target_std": 0.17875554694685034,
+  "gbr_mae": 0.15113108170290748,
+  "gbr_r2": -0.4146790857677758,
+  "baseline_mean_mae": 0.11116630544838699,
+  "baseline_r2": 0.0,
+  "tfc_vs_tomtom_midday_corr": 0.6666769666885509,
+  "tfc_vs_tomtom_slope": 1.5394336076738062
+ }
+}

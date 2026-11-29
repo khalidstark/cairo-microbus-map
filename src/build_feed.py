@@ -65,6 +65,17 @@ for ref, L in metro_lines.items():
     mpat.append((f"METRO_L{ref}", ids))
 mst = pd.DataFrame(mstops); log("metro_stations_from_osm", len(mst), "Metro L1-L3 stops from OSM route relations 421705/421706/17625746; L3 relation ends at Cairo University (OSM mapping incomplete vs. full 34 stations)")
 
+# ---- TomTom time-of-day calibration of bus run times (factors from src/calibrate.py; absent on first pass)
+st_rawtimes = st[["trip_id", "stop_id", "stop_sequence", "arr", "dep"]].copy()
+FACT = f"{OUT}/time_factors.json"
+if os.path.exists(FACT):
+    fac = {int(k): v for k, v in json.load(open(FACT)).items()}
+    wstart = freq.assign(a=freq.start_time.map(hms)).set_index("trip_id").a
+    st["wf"] = st.trip_id.map(wstart).map(fac).fillna(1.0)
+    t0 = st.groupby("trip_id").arr.transform("first")
+    st["arr"] = (t0 + (st.arr - t0) * st.wf).round().astype(int); st["dep"] = (t0 + (st.dep - t0) * st.wf).round().astype(int)
+    log("tomtom_time_of_day_calibration", len(st), f"Run times scaled per window by factors {fac}")
+
 # ---- Assemble multimodal GTFS tables
 allstops = pd.concat([stops[["stop_id", "stop_name", "stop_lat", "stop_lon", "wheelchair_boarding"]], mst[["stop_id", "stop_name", "stop_lat", "stop_lon", "wheelchair_boarding"]]])
 agency_all = pd.concat([agency, pd.DataFrame([{"agency_id": "NAT_METRO", "agency_name": "Cairo Metro (NAT)", "agency_url": "https://cairometro.gov.eg", "agency_timezone": "Africa/Cairo", "agency_lang": "en"}])])
@@ -113,12 +124,15 @@ with zipfile.ZipFile(f"{OUT}/cairo_multimodal_gtfs.zip", "w", zipfile.ZIP_DEFLAT
     for k, v in tables.items(): z.writestr(k + ".txt", v.to_csv(index=False))
 print({k: len(v) for k, v in tables.items()}, os.path.getsize(f"{OUT}/cairo_multimodal_gtfs.zip") / 1e6, "MB")
 
+NETFILE = f"{OUT}/network_raw.json" if os.environ.get("RAWNET") else f"{OUT}/network.json"
 # ---- Web/analysis network export (patterns with per-window times)
 sidx = {s: i for i, s in enumerate(allstops.stop_id)}
 tw = trips_all.merge(freq_all.drop_duplicates("trip_id")[["trip_id"]], on="trip_id")
 fq = freq_all.merge(trips_all[["trip_id", "shape_id", "route_id"]], on="trip_id")
 fq["a"] = fq.start_time.map(hms)
 stt = st_all.copy(); stt["arr"] = stt.arrival_time.map(hms); stt["dep"] = stt.departure_time.map(hms)
+if os.environ.get("RAWNET"):
+    r_ = st_rawtimes.set_index(["trip_id", "stop_id", "stop_sequence"]); stt = stt.set_index(["trip_id", "stop_id", "stop_sequence"]); m_ = stt.index.isin(r_.index); stt.loc[m_, "arr"] = r_.loc[stt.index[m_], "arr"].values; stt.loc[m_, "dep"] = r_.loc[stt.index[m_], "dep"].values; stt = stt.reset_index()
 pats = []
 rmeta = routes_all.set_index("route_id"); ag = agency_all.set_index("agency_id").agency_name.to_dict()
 sgeom = {}
@@ -143,6 +157,6 @@ for shape_id, grp in fq.groupby("shape_id"):
                  "wins": [{"s": w[0], "e": w[1], "h": w[2], "arr": w[3], "dep": w[4]} for w in wins.values()]})
 net = {"stops": [{"id": r.stop_id, "n": r.stop_name, "lat": round(r.stop_lat, 6), "lon": round(r.stop_lon, 6)} for r in allstops.itertuples()], "patterns": pats,
        "agencies": ag, "geom": {p["id"]: sgeom[p["id"]] for p in pats}}
-json.dump(net, open(f"{OUT}/network.json", "w"), separators=(",", ":"))
-print("network.json MB", os.path.getsize(f"{OUT}/network.json") / 1e6, len(pats), "patterns")
-json.dump({"fixes": fixes, "metro_speed_kmh": METRO_V, "metro_dwell_s": dwell}, open(f"{OUT}/fixes.json", "w"), indent=1)
+json.dump(net, open(NETFILE, "w"), separators=(",", ":"))
+print("network.json MB", os.path.getsize(NETFILE) / 1e6, len(pats), "patterns")
+if not os.environ.get("RAWNET"): json.dump({"fixes": fixes, "metro_speed_kmh": METRO_V, "metro_dwell_s": dwell}, open(f"{OUT}/fixes.json", "w"), indent=1)

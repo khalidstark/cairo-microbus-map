@@ -117,20 +117,21 @@ function finishBoot() {
   $('#loader').classList.add('done');
   paintTheme(); setSheet('peek', true);
   tryOptional();
-  const b = new maplibregl.LngLatBounds();
-  S.lines.features.forEach(f => f.geometry.coordinates.forEach(c => b.extend(c)));
-  map.fitBounds(b, { padding: MOBILE() ? { top: 80, bottom: 220, left: 10, right: 10 } : { left: 440, top: 70, right: 40, bottom: 40 }, duration: REDUCED ? 0 : 1800, maxZoom: 11.5 });
+  const core = new maplibregl.LngLatBounds([31.08, 29.90], [31.50, 30.16]);
+  map.fitBounds(core, { padding: MOBILE() ? { top: 80, bottom: 230, left: 6, right: 6 } : { left: 440, top: 60, right: 30, bottom: 30 }, duration: REDUCED ? 0 : 2200, maxZoom: 12 });
   const q = new URLSearchParams(location.search); if (q.has('demo')) runDemo(+q.get('demo'));
 }
 
 /* ---------- map ---------- */
 function buildMap() {
-  const tiles = v => ['a', 'b', 'c', 'd'].map(s => `https://${s}.basemaps.cartocdn.com/${v}/{z}/{x}/{y}{r}.png`);
-  const attr = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>';
+  const T = v => [`https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/${v}/MapServer/tile/{z}/{y}/{x}`];
+  const attr = 'Tiles &copy; <a href="https://www.esri.com">Esri</a> &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap contributors';
+  const src = (v, a) => ({ type: 'raster', tiles: T(v), tileSize: 256, maxzoom: 16, attribution: a || '' });
+  const vis = (id, s, v) => ({ id, type: 'raster', source: s, layout: { visibility: v ? 'visible' : 'none' } });
   map = new maplibregl.Map({
     container: 'map', center: [31.27, 30.03], zoom: MOBILE() ? 8.6 : 9.6, minZoom: 7, maxZoom: 18, attributionControl: false, dragRotate: false, pitchWithRotate: false,
-    style: { version: 8, sources: { light: { type: 'raster', tiles: tiles('light_all'), tileSize: 256, attribution: attr, maxzoom: 18 }, dark: { type: 'raster', tiles: tiles('dark_all'), tileSize: 256, attribution: attr, maxzoom: 18 } },
-      layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#e9e4d8' } }, { id: 'base-light', type: 'raster', source: 'light' }, { id: 'base-dark', type: 'raster', source: 'dark', layout: { visibility: 'none' } }] }
+    style: { version: 8, sources: { light: src('World_Light_Gray_Base', attr), lightref: src('World_Light_Gray_Reference'), dark: src('World_Dark_Gray_Base', attr), darkref: src('World_Dark_Gray_Reference') },
+      layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#e9e4d8' } }, vis('base-light', 'light', 1), { ...vis('base-dark', 'dark'), paint: { 'raster-brightness-max': .62, 'raster-contrast': .1 } }, vis('ref-light', 'lightref', 1), vis('ref-dark', 'darkref')] }
   });
   map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right');
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
@@ -179,6 +180,8 @@ function paintTheme() {
   const d = theme() === 'dark';
   map.setLayoutProperty('base-light', 'visibility', d ? 'none' : 'visible');
   map.setLayoutProperty('base-dark', 'visibility', d ? 'visible' : 'none');
+  map.setLayoutProperty('ref-light', 'visibility', d ? 'none' : 'visible');
+  map.setLayoutProperty('ref-dark', 'visibility', d ? 'visible' : 'none');
   map.setPaintProperty('bg', 'background-color', d ? '#0f1217' : '#e9e4d8');
   if (!map.getLayer('l-bus')) return;
   const dim = !!S.res;
@@ -194,7 +197,7 @@ function paintTheme() {
   map.setPaintProperty('r-pts', 'circle-color', d ? '#0c1016' : '#fff');
   map.setPaintProperty('r-pts', 'circle-stroke-color', d ? '#fff' : '#14110c');
   map.setPaintProperty('hl-case', 'line-color', d ? '#fff' : '#14110c');
-  if (map.getLayer('desert-fill')) map.setPaintProperty('desert-fill', 'fill-opacity', d ? .62 : .55);
+  if (map.getLayer('desert-fill')) map.setPaintProperty('desert-fill', 'fill-opacity', d ? .5 : .55);
 }
 /* animated dash flow */
 const SEQ = [[0, 4, 3], [.5, 4, 2.5], [1, 4, 2], [1.5, 4, 1.5], [2, 4, 1], [2.5, 4, .5], [3, 4, 0], [0, .5, 3, 3.5], [0, 1, 3, 3], [0, 1.5, 3, 2.5], [0, 2, 3, 2], [0, 2.5, 3, 1.5], [0, 3, 3, 1], [0, 3.5, 3, .5]];
@@ -395,7 +398,8 @@ function setHl(id) { if (!map.getLayer('hl')) return; const f = ['==', ['get', '
 function showCard(p, pinned) {
   const c = $('#linecard'), col = p.color.startsWith('#') ? p.color : '#' + p.color;
   c.className = 'linecard' + (pinned ? '' : ' hover'); c.hidden = false;
-  c.innerHTML = `<button class="x" aria-label="Close route card">&times;</button><div class="lh"><span class="lchip" style="--c:${col};--ink:${ink(col)}">${esc(p.short)}</span><span class="eyebrow">${AG[p.agency]?.label || ''}</span></div><h3>${esc(p.name)}</h3><div class="ag">${esc(p.agency_name)}</div><div class="stats"><div><b>${p.km}</b><span>km</span></div><div><b>${p.stops}</b><span>stops</span></div><div><b>${p.ride_min_peak ?? '-'}</b><span>min ride (peak)</span></div><div><b>${p.headway_peak_min ?? '-'}</b><span>min headway, peak</span></div><div><b>${p.headway_mid_min ?? '-'}</b><span>min headway, midday</span></div><div><b>${p.tph_peak ?? '-'}</b><span>vehicles / hour</span></div></div>`;
+  const f = v => v == null ? '-' : v;
+  c.innerHTML = `<button class="x" aria-label="Close route card">&times;</button><div class="lh"><span class="lchip" style="--c:${col};--ink:${ink(col)}">${esc(p.short)}</span><span class="eyebrow">${AG[p.agency]?.label || ''}</span></div><h3>${esc(p.name)}</h3><div class="ag">${esc(p.agency_name)}</div><div class="stats"><div><b>${p.km} km</b><span>length</span></div><div><b>${p.stops}</b><span>stops</span></div><div><b>${f(p.ride_min_peak)} min</b><span>ride, peak</span></div><div><b>${f(p.headway_peak_min)} min</b><span>headway, peak</span></div><div><b>${f(p.headway_mid_min)} min</b><span>headway, midday</span></div><div><b>${f(p.tph_peak)}</b><span>vehicles / h</span></div></div>`;
   c.querySelector('.x').onclick = () => { S.pinned = null; hideCard(); setHl(''); };
 }
 function hideCard() { $('#linecard').hidden = true; }
@@ -424,7 +428,7 @@ function renderResults(fit) {
   }
   M.hidden = false;
   const data = {}; for (const [k] of MODES) data[k] = buildItin(r[k]);
-  M.innerHTML = MODES.map(([k, l]) => { const d = data[k]; return `<button class="mode" role="radio" data-m="${k}" aria-checked="${S.mode === k}"><div class="ml">${l}</div><div class="mt"><span data-n="${mins(d.total)}">${mins(d.total)}</span><small>min</small></div><div class="ms">${egp(d.fare)} EGP &middot; ${d.k} ride${d.k === 1 ? '' : 's'}</div></button>`; }).join('');
+  M.innerHTML = MODES.map(([k, l]) => { const d = data[k]; return `<button class="mode" role="radio" data-m="${k}" aria-checked="${S.mode === k}"><div class="ml">${l}</div><div class="mt"><span data-n="${mins(d.total)}">${mins(d.total)}</span><small>min</small></div><div class="ms"><b>${egp(d.fare)} EGP</b></div><div class="ms">${d.k} ride${d.k === 1 ? '' : 's'}</div></button>`; }).join('');
   $$('.mode', M).forEach((b, i) => { countUp($('[data-n]', b), +$('[data-n]', b).dataset.n, v => Math.round(v), 600); b.onclick = () => { S.mode = b.dataset.m; renderResults(true); }; });
   S.itin = data;
   const d = data[S.mode];

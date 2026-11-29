@@ -1,0 +1,593 @@
+{
+ "headline": [
+  {
+   "label": "Residents within 400 m of a mapped stop",
+   "value": "48%",
+   "sub": "21.3 M people in study area (WorldPop 2020)"
+  },
+  {
+   "label": "Residents within 800 m",
+   "value": "73%",
+   "sub": "5.7 M have no mapped stop within 800 m"
+  },
+  {
+   "label": "Where the survey reached",
+   "value": "51% / 77%",
+   "sub": "within 400 m / 800 m, counting only the 61 districts with any mapped stop (20.1 M people)"
+  },
+  {
+   "label": "Routes / stops",
+   "value": "605 / 2305",
+   "sub": "1096 directional patterns, 15,500 km of route-direction length"
+  },
+  {
+   "label": "Reach in 45 min (08:00)",
+   "value": "1.5 M",
+   "sub": "people reachable by transit, population-weighted mean over cells with at least 800 residents"
+  }
+ ],
+ "districts": [
+  {
+   "name": "Imbaba",
+   "pop": 1407708,
+   "pct_400m": 45.0,
+   "pct_800m": 64.9,
+   "desert_score": 64.8,
+   "surveyed": true,
+   "pop_no_stop_800": 493446
+  },
+  {
+   "name": "Qanatir Al-Khayriyya",
+   "pop": 485441,
+   "pct_400m": 2.5,
+   "pct_800m": 7.5,
+   "desert_score": 97.9,
+   "surveyed": true,
+   "pop_no_stop_800": 448917
+  },
+  {
+   "name": "Badrashain",
+   "pop": 602036,
+   "pct_400m": 10.1,
+   "pct_800m": 29.0,
+   "desert_score": 93.2,
+   "surveyed": true,
+   "pop_no_stop_800": 427417
+  },
+  {
+   "name": "Qalyub",
+   "pop": 639742,
+   "pct_400m": 18.1,
+   "pct_800m": 38.8,
+   "desert_score": 84.5,
+   "surveyed": true,
+   "pop_no_stop_800": 391539
+  },
+  {
+   "name": "Auseem",
+   "pop": 518898,
+   "pct_400m": 10.1,
+   "pct_800m": 24.7,
+   "desert_score": 94.3,
+   "surveyed": true,
+   "pop_no_stop_800": 390595
+  },
+  {
+   "name": "Al Khanka",
+   "pop": 587695,
+   "pct_400m": 17.0,
+   "pct_800m": 37.9,
+   "desert_score": 88.9,
+   "surveyed": true,
+   "pop_no_stop_800": 364982
+  },
+  {
+   "name": "Ashmun",
+   "pop": 363289,
+   "pct_400m": 0.0,
+   "pct_800m": 0.0,
+   "desert_score": 100.0,
+   "surveyed": false,
+   "pop_no_stop_800": 363289
+  },
+  {
+   "name": "Shibin al-Qanatir",
+   "pop": 264051,
+   "pct_400m": 0.0,
+   "pct_800m": 0.0,
+   "desert_score": 100.0,
+   "surveyed": false,
+   "pop_no_stop_800": 264051
+  },
+  {
+   "name": "Kardasa",
+   "pop": 861254,
+   "pct_400m": 30.2,
+   "pct_800m": 69.6,
+   "desert_score": 73.6,
+   "surveyed": true,
+   "pop_no_stop_800": 261607
+  },
+  {
+   "name": "Giza",
+   "pop": 769595,
+   "pct_400m": 39.5,
+   "pct_800m": 68.5,
+   "desert_score": 65.3,
+   "surveyed": true,
+   "pop_no_stop_800": 242314
+  },
+  {
+   "name": "Hilwan",
+   "pop": 687175,
+   "pct_400m": 33.8,
+   "pct_800m": 74.3,
+   "desert_score": 72.5,
+   "surveyed": true,
+   "pop_no_stop_800": 176680
+  },
+  {
+   "name": "Al Salam",
+   "pop": 597851,
+   "pct_400m": 38.6,
+   "pct_800m": 77.2,
+   "desert_score": 69.9,
+   "surveyed": true,
+   "pop_no_stop_800": 136130
+  },
+  {
+   "name": "Shubra Al-Khayma 2",
+   "pop": 731503,
+   "pct_400m": 46.9,
+   "pct_800m": 83.7,
+   "desert_score": 65.3,
+   "surveyed": true,
+   "pop_no_stop_800": 119036
+  },
+  {
+   "name": "6 October-2",
+   "pop": 116056,
+   "pct_400m": 0.0,
+   "pct_800m": 0.0,
+   "desert_score": 100.0,
+   "surveyed": false,
+   "pop_no_stop_800": 116056
+  },
+  {
+   "name": "Waraq",
+   "pop": 747254,
+   "pct_400m": 51.6,
+   "pct_800m": 85.2,
+   "desert_score": 64.3,
+   "surveyed": true,
+   "pop_no_stop_800": 110825
+  },
+  {
+   "name": "Saf",
+   "pop": 105010,
+   "pct_400m": 0.0,
+   "pct_800m": 0.0,
+   "desert_score": 100.0,
+   "surveyed": false,
+   "pop_no_stop_800": 105010
+  },
+  {
+   "name": "10 Ramadan 2",
+   "pop": 87537,
+   "pct_400m": 0.0,
+   "pct_800m": 0.0,
+   "desert_score": 100.0,
+   "surveyed": false,
+   "pop_no_stop_800": 87537
+  },
+  {
+   "name": "Marg",
+   "pop": 540482,
+   "pct_400m": 50.6,
+   "pct_800m": 84.2,
+   "desert_score": 62.0,
+   "surveyed": true,
+   "pop_no_stop_800": 85233
+  },
+  {
+   "name": "Hwamdeia",
+   "pop": 221483,
+   "pct_400m": 32.7,
+   "pct_800m": 65.9,
+   "desert_score": 79.2,
+   "surveyed": true,
+   "pop_no_stop_800": 75626
+  },
+  {
+   "name": "10 Ramadan 1",
+   "pop": 73066,
+   "pct_400m": 0.0,
+   "pct_800m": 0.0,
+   "desert_score": 100.0,
+   "surveyed": false,
+   "pop_no_stop_800": 73066
+  },
+  {
+   "name": "Bulaq Al-DakrUr",
+   "pop": 864456,
+   "pct_400m": 40.7,
+   "pct_800m": 92.3,
+   "desert_score": 61.3,
+   "surveyed": true,
+   "pop_no_stop_800": 66271
+  },
+  {
+   "name": "Nasr City",
+   "pop": 525842,
+   "pct_400m": 61.2,
+   "pct_800m": 88.1,
+   "desert_score": 58.8,
+   "surveyed": true,
+   "pop_no_stop_800": 62427
+  },
+  {
+   "name": "Al Tibbin",
+   "pop": 74877,
+   "pct_400m": 9.0,
+   "pct_800m": 30.3,
+   "desert_score": 92.8,
+   "surveyed": true,
+   "pop_no_stop_800": 52205
+  },
+  {
+   "name": "Basatin",
+   "pop": 838970,
+   "pct_400m": 56.6,
+   "pct_800m": 94.4,
+   "desert_score": 52.9,
+   "surveyed": true,
+   "pop_no_stop_800": 46911
+  },
+  {
+   "name": "Tukh",
+   "pop": 46696,
+   "pct_400m": 0.0,
+   "pct_800m": 0.0,
+   "desert_score": 100.0,
+   "surveyed": false,
+   "pop_no_stop_800": 46696
+  },
+  {
+   "name": "Umraniyya",
+   "pop": 1120608,
+   "pct_400m": 63.5,
+   "pct_800m": 96.0,
+   "desert_score": 44.4,
+   "surveyed": true,
+   "pop_no_stop_800": 44624
+  },
+  {
+   "name": "Shaykh Zayed",
+   "pop": 45366,
+   "pct_400m": 3.7,
+   "pct_800m": 8.0,
+   "desert_score": 97.6,
+   "surveyed": true,
+   "pop_no_stop_800": 41756
+  },
+  {
+   "name": "Qaha",
+   "pop": 41373,
+   "pct_400m": 0.0,
+   "pct_800m": 0.0,
+   "desert_score": 100.0,
+   "surveyed": false,
+   "pop_no_stop_800": 41373
+  },
+  {
+   "name": "Tura",
+   "pop": 96566,
+   "pct_400m": 33.9,
+   "pct_800m": 58.0,
+   "desert_score": 73.3,
+   "surveyed": true,
+   "pop_no_stop_800": 40524
+  },
+  {
+   "name": "Ayat",
+   "pop": 40095,
+   "pct_400m": 0.0,
+   "pct_800m": 0.0,
+   "desert_score": 100.0,
+   "surveyed": false,
+   "pop_no_stop_800": 40095
+  },
+  {
+   "name": "6 October-1",
+   "pop": 60758,
+   "pct_400m": 17.7,
+   "pct_800m": 37.0,
+   "desert_score": 86.7,
+   "surveyed": true,
+   "pop_no_stop_800": 38302
+  },
+  {
+   "name": "Khsos",
+   "pop": 358952,
+   "pct_400m": 56.1,
+   "pct_800m": 89.4,
+   "desert_score": 56.8,
+   "surveyed": true,
+   "pop_no_stop_800": 38045
+  },
+  {
+   "name": "Nuzha",
+   "pop": 181245,
+   "pct_400m": 52.4,
+   "pct_800m": 79.5,
+   "desert_score": 58.1,
+   "surveyed": true,
+   "pop_no_stop_800": 37153
+  },
+  {
+   "name": "New Cairo-3",
+   "pop": 55839,
+   "pct_400m": 14.6,
+   "pct_800m": 36.2,
+   "desert_score": 91.1,
+   "surveyed": true,
+   "pop_no_stop_800": 35608
+  },
+  {
+   "name": "Al-Ahram",
+   "pop": 490358,
+   "pct_400m": 53.2,
+   "pct_800m": 92.8,
+   "desert_score": 55.9,
+   "surveyed": true,
+   "pop_no_stop_800": 35260
+  },
+  {
+   "name": "15 Mayu",
+   "pop": 97896,
+   "pct_400m": 29.2,
+   "pct_800m": 65.0,
+   "desert_score": 82.9,
+   "surveyed": true,
+   "pop_no_stop_800": 34266
+  },
+  {
+   "name": "Al Khalifa",
+   "pop": 271046,
+   "pct_400m": 53.7,
+   "pct_800m": 88.1,
+   "desert_score": 55.2,
+   "surveyed": true,
+   "pop_no_stop_800": 32153
+  },
+  {
+   "name": "Minshat Nasir",
+   "pop": 251732,
+   "pct_400m": 65.9,
+   "pct_800m": 87.5,
+   "desert_score": 42.9,
+   "surveyed": true,
+   "pop_no_stop_800": 31488
+  },
+  {
+   "name": "New Cairo-2",
+   "pop": 42975,
+   "pct_400m": 11.6,
+   "pct_800m": 28.9,
+   "desert_score": 92.4,
+   "surveyed": true,
+   "pop_no_stop_800": 30570
+  },
+  {
+   "name": "Outside mapped districts",
+   "pop": 120926,
+   "pct_400m": 58.9,
+   "pct_800m": 76.3,
+   "desert_score": 50.6,
+   "surveyed": true,
+   "pop_no_stop_800": 28681
+  }
+ ],
+ "gaps": [
+  {
+   "district": "Auseem",
+   "anchor": "Al-Tawfikia",
+   "pop_unserved": 918057.1,
+   "dist_to_anchor_km": 8.8,
+   "est_daily_riders": 229500.0,
+   "est_vehicle_need": 1367
+  },
+  {
+   "district": "Qalyub",
+   "anchor": "Ezbet en Nakhl",
+   "pop_unserved": 229010.9,
+   "dist_to_anchor_km": 3.2,
+   "est_daily_riders": 57300.0,
+   "est_vehicle_need": 342
+  },
+  {
+   "district": "Al Salam",
+   "anchor": "Omar Ebn Elkhatab",
+   "pop_unserved": 210245.1,
+   "dist_to_anchor_km": 2.3,
+   "est_daily_riders": 52600.0,
+   "est_vehicle_need": 314
+  },
+  {
+   "district": "Giza",
+   "anchor": "Al-Mounib",
+   "pop_unserved": 152688.1,
+   "dist_to_anchor_km": 2.9,
+   "est_daily_riders": 38200.0,
+   "est_vehicle_need": 228
+  },
+  {
+   "district": "Hwamdeia",
+   "anchor": "Tora El-Asmant",
+   "pop_unserved": 124974.3,
+   "dist_to_anchor_km": 4.1,
+   "est_daily_riders": 31200.0,
+   "est_vehicle_need": 186
+  },
+  {
+   "district": "Badrashain",
+   "anchor": "Helwan",
+   "pop_unserved": 93983.7,
+   "dist_to_anchor_km": 9.6,
+   "est_daily_riders": 23500.0,
+   "est_vehicle_need": 140
+  },
+  {
+   "district": "10 Ramadan 2",
+   "anchor": "Adly Mansour",
+   "pop_unserved": 82704.6,
+   "dist_to_anchor_km": 30.2,
+   "est_daily_riders": 20700.0,
+   "est_vehicle_need": 124
+  },
+  {
+   "district": "Bulaq Al-DakrUr",
+   "anchor": "Cairo University",
+   "pop_unserved": 66271.1,
+   "dist_to_anchor_km": 1.6,
+   "est_daily_riders": 16600.0,
+   "est_vehicle_need": 99
+  },
+  {
+   "district": "Hilwan",
+   "anchor": "Ain Helwan",
+   "pop_unserved": 64860.0,
+   "dist_to_anchor_km": 1.5,
+   "est_daily_riders": 16200.0,
+   "est_vehicle_need": 97
+  },
+  {
+   "district": "Imbaba",
+   "anchor": "Al-Tawfikia",
+   "pop_unserved": 59583.0,
+   "dist_to_anchor_km": 18.9,
+   "est_daily_riders": 14900.0,
+   "est_vehicle_need": 89
+  },
+  {
+   "district": "Hilwan",
+   "anchor": "Helwan",
+   "pop_unserved": 48017.5,
+   "dist_to_anchor_km": 5.3,
+   "est_daily_riders": 12000.0,
+   "est_vehicle_need": 72
+  },
+  {
+   "district": "Shibin al-Qanatir",
+   "anchor": "New El-Marg",
+   "pop_unserved": 44333.4,
+   "dist_to_anchor_km": 13.9,
+   "est_daily_riders": 11100.0,
+   "est_vehicle_need": 67
+  },
+  {
+   "district": "Minshat Nasir",
+   "anchor": "Abdou Pasha",
+   "pop_unserved": 37538.1,
+   "dist_to_anchor_km": 3.3,
+   "est_daily_riders": 9400.0,
+   "est_vehicle_need": 56
+  },
+  {
+   "district": "Umraniyya",
+   "anchor": "Sakiat Mekki",
+   "pop_unserved": 32738.4,
+   "dist_to_anchor_km": 3.3,
+   "est_daily_riders": 8200.0,
+   "est_vehicle_need": 49
+  },
+  {
+   "district": "Imbaba",
+   "anchor": "Al-Tawfikia",
+   "pop_unserved": 32510.3,
+   "dist_to_anchor_km": 14.9,
+   "est_daily_riders": 8100.0,
+   "est_vehicle_need": 49
+  },
+  {
+   "district": "Al Khanka",
+   "anchor": "New El-Marg",
+   "pop_unserved": 31539.4,
+   "dist_to_anchor_km": 10.4,
+   "est_daily_riders": 7900.0,
+   "est_vehicle_need": 48
+  },
+  {
+   "district": "Al Khanka",
+   "anchor": "New El-Marg",
+   "pop_unserved": 29849.7,
+   "dist_to_anchor_km": 5.3,
+   "est_daily_riders": 7500.0,
+   "est_vehicle_need": 45
+  },
+  {
+   "district": "Saf",
+   "anchor": "Helwan",
+   "pop_unserved": 26368.8,
+   "dist_to_anchor_km": 11.0,
+   "est_daily_riders": 6600.0,
+   "est_vehicle_need": 40
+  },
+  {
+   "district": "Basatin",
+   "anchor": "Tora El-Balad",
+   "pop_unserved": 24844.9,
+   "dist_to_anchor_km": 4.4,
+   "est_daily_riders": 6200.0,
+   "est_vehicle_need": 37
+  },
+  {
+   "district": "Al-Ahram",
+   "anchor": "Faisal",
+   "pop_unserved": 19110.6,
+   "dist_to_anchor_km": 3.9,
+   "est_daily_riders": 4800.0,
+   "est_vehicle_need": 29
+  },
+  {
+   "district": "Ashmun",
+   "anchor": "Shobra Al-Kheima",
+   "pop_unserved": 15766.0,
+   "dist_to_anchor_km": 32.0,
+   "est_daily_riders": 3900.0,
+   "est_vehicle_need": 24
+  },
+  {
+   "district": "Al Salam",
+   "anchor": "Adly Mansour",
+   "pop_unserved": 14930.1,
+   "dist_to_anchor_km": 2.5,
+   "est_daily_riders": 3700.0,
+   "est_vehicle_need": 23
+  },
+  {
+   "district": "Qalyub",
+   "anchor": "New El-Marg",
+   "pop_unserved": 14763.7,
+   "dist_to_anchor_km": 12.8,
+   "est_daily_riders": 3700.0,
+   "est_vehicle_need": 23
+  },
+  {
+   "district": "6 October-2",
+   "anchor": "Bulaq Al-Dakrour",
+   "pop_unserved": 14368.7,
+   "dist_to_anchor_km": 28.2,
+   "est_daily_riders": 3600.0,
+   "est_vehicle_need": 22
+  },
+  {
+   "district": "Badrashain",
+   "anchor": "Tora El-Asmant",
+   "pop_unserved": 13729.2,
+   "dist_to_anchor_km": 7.5,
+   "est_daily_riders": 3400.0,
+   "est_vehicle_need": 21
+  }
+ ]
+}
