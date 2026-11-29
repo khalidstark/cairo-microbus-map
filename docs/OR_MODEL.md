@@ -38,7 +38,7 @@ Honest reading: the optimum equals greedy here (cells are nearly disjoint at 400
 | 0.5 | 473 | 1,872 | 2,118 | 1.2% | 120 s (limit) |
 | 0.7 | 537 | 2,086 | 2,329 | 0.6% | 2.4 s |
 
-The MILP is 12-17% better than the greedy baseline at equal service constraints. **Caveat (important)**: fleet is a *derived* quantity from TfC's estimated headways and run times, not an observed vehicle count, and the 12 dep/h cap means "retaining 70%" is cheap where headways are already very short. Read the output as "the surveyed network contains a large amount of overlapping service" (37% of patterns have a different route with >= 70% identical stop clusters), not as a savings forecast. No passenger-level demand is in the model.
+The MILP is 10-17% better than the greedy baseline at equal service constraints. **Caveat (important)**: fleet is a *derived* quantity from TfC's estimated headways and run times, not an observed vehicle count, and the 12 dep/h cap means "retaining 70%" is cheap where headways are already very short. Read the output as "the surveyed network contains a large amount of overlapping service" (37% of patterns have a different route with >= 70% identical stop clusters), not as a savings forecast. No passenger-level demand is in the model.
 
 ## 3. Fleet / frequency allocation (convex programme, square-root rule)
 * Variables f_p > 0 departures/hour; parameters d_p (demand proxy: residents within 800 m of a stop, split equally between patterns at that stop), c_p round-trip hours.

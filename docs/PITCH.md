@@ -13,14 +13,14 @@ Greater Cairo (about 21 M people inside our study box) moves mostly on informal 
 2. **TomTom calibration**: TfC says the 08:00 peak is 12% *faster* than midday; TomTom predicts the real slow period is 17:30 (+25% vs night). Run times rescaled per window. An ML model to predict route congestion **failed honest cross-validation** (R2 = -0.41 vs mean baseline), so we use the transparent rule.
 3. **Own frequency-based RAPTOR** (Python + JavaScript twin running in the browser, 3-17 ms per query), outputs fastest / fewest transfers / cheapest with fares. Cross-checked: 0 mismatches Python vs JS (60 pairs), vs Dijkstra on a time-dependent graph, and vs Conveyal R5 (see METHOD.md).
 4. **Spatial analysis**: population within 400/800 m of a stop, 45-minute reach by transit for 5,056 origin cells, transit-desert score, district table, step-free coverage, network graph metrics.
-5. **OR models**: MILP max-coverage stop siting (proved optimal, 150 stops cover 2.2 M people vs 0.23 M random), MILP route rationalisation (12-17% below greedy), square-root-rule frequency allocation.
+5. **OR models**: MILP max-coverage stop siting (proved optimal, 150 stops cover 2.2 M people vs 0.23 M random), MILP route rationalisation (10-17% below greedy), square-root-rule frequency allocation.
 
 ## Results (headline, all reproducible)
 * Only **48%** of residents live within 400 m of a mapped stop, **73%** within 800 m; **5.7 M** people have no mapped stop within 800 m. Inside districts the survey reached: 51% / 77%.
 * Worst districts by people without a stop within 800 m: Imbaba (0.49 M), Qanatir Al-Khayriyya (0.45 M), Badrashain (0.43 M), Qalyub (0.39 M), Auseem (0.39 M), Al Khanka (0.36 M). Several of these (e.g. Ashmun, Shibin al-Qanatir) have **zero** mapped stops: survey gaps as much as service gaps.
 * The network is hub-dominated: 94% of stops lie on trunks with 4+ routes; 37% of bus patterns have a near-duplicate (>= 70% shared stop clusters) route.
 * **Accessibility gap**: 13 of 602 routes carry any wheelchair flag; counting metro as step-free, only 17% of residents are within 400 m of step-free service (34% within 800 m).
-* Peak vs off-peak: the same trip gets 5-25% slower between midday and 17:30 once TomTom's profile is applied.
+* Peak vs off-peak: the same trip gets about 14% slower between midday and 17:30 once TomTom's profile is applied.
 * Proposed feeder corridors (`web/data/gaps.geojson`): 15 clusters of 66k-920k unserved residents joined to the nearest hub or metro station.
 
 ## Business model (docs/BUSINESS_MODEL.md, reviewed critically)
