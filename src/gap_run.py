@@ -1,0 +1,60 @@
+"""Route every TfC OD trip with our RAPTOR at its survey hour under several access/egress policies (street-network walking).
+Outputs per-trip table with decomposed door-to-door time. usage: gap_run.py [network.json] [out.parquet]"""
+import sys, pickle, numpy as np, pandas as pd
+from multiprocessing import Pool
+sys.path.insert(0, "src"); import router
+NETP = sys.argv[1] if len(sys.argv) > 1 else "data/processed/network.json"
+OUT = sys.argv[2] if len(sys.argv) > 2 else "data/processed/gap/gap_trips_base.parquet"
+WALK = 1.25
+T = pd.read_parquet("data/raw/gap_trips.parquet"); ACC = pickle.load(open("data/raw/gap_access.pkl", "rb"))
+net = None
+def init():
+    global net; net = router.Net(NETP)
+def pick(i, side, K=None, R=1500):
+    s, m = ACC[(i, side)]; ok = m <= R; s, m = s[ok], m[ok]
+    if K: o = np.argsort(m)[:K]; s, m = s[o], m[o]
+    return [(int(a), float(b) / WALK) for a, b in zip(s, m)]
+def decompose(j, t0, egress):
+    t = t0; acc = xf = wait = iv = 0.0; first = True
+    for l in j["legs"]:
+        if l["type"] == "walk":
+            t += l["sec"]
+            if first: acc += l["sec"]
+            else: xf += l["sec"]
+        else:
+            first = False; p = net.pats[l["pattern"]]; w = net.window(p, t)
+            if w is None: continue
+            wt = min(w["h"] / 2, router.MAX_WAIT); v = w["arr"][l["apos"]] - w["dep"][l["bpos"]]; wait += wt; iv += v; t += wt + v
+    return dict(acc=acc, xfer_walk=xf, wait=wait, iv=iv, egr=egress)
+def plan(oa, da, t0, pen=0):
+    if not oa or not da: return None
+    tau, par = net.run(oa, t0); best = None
+    for k in range(1, router.K + 1):
+        j = net.journey(tau, par, k, da, t0)
+        if j and any(l["type"] == "ride" for l in j["legs"]):
+            g = j["arrive"] + (k - 1) * pen
+            if best is None or g < best[0]: best = (g, j)
+    if best is None: return None
+    j = best[1]; eg = dict(da)[j["dest_stop"]]; d = decompose(j, t0, eg); d.update(total=j["arrive"] - t0, boardings=j["k"], fare=j["fare"]); return d
+def work(i):
+    r = T.iloc[i]; t0 = max(r.hr * 3600 + 1800, 23400 + 60); t0 = min(t0, 82000); out = {}
+    V = {"K1": (1, 1500), "K3": (3, 1500), "K5": (5, 1500), "R800": (None, 800)}
+    for name, (K, R) in V.items():
+        d = plan(pick(i, "o", K, R), pick(i, "d", K, R), t0)
+        out[name] = d
+        if name == "K3":
+            for pen in (300, 600): out[f"K3p{pen}"] = plan(pick(i, "o", K, R), pick(i, "d", K, R), t0, pen)
+    oa = net.access(r.olat, r.olon); da = net.access(r.dlat, r.dlon)
+    out["SL800"] = plan(oa, da, t0)
+    return i, out
+if __name__ == "__main__":
+    with Pool(5, initializer=init) as P: res = dict(P.imap_unordered(work, range(len(T)), chunksize=50))
+    rows = []
+    for i in range(len(T)):
+        row = dict(tid=int(T.tid[i]))
+        for v, d in res[i].items():
+            if d is None: row[f"{v}_ok"] = False; continue
+            row[f"{v}_ok"] = True
+            for k, x in d.items(): row[f"{v}_{k}"] = x
+        rows.append(row)
+    R = pd.DataFrame(rows); R.to_parquet(OUT); print(R.filter(like="_ok").mean())
