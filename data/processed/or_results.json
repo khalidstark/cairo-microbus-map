@@ -1,0 +1,94 @@
+{
+ "mclp": {
+  "uncovered_pop_in_candidate_universe": 10988119.493738413,
+  "total_pop": 21310932.00700461,
+  "candidates": 6340,
+  "demand_cells": 9942,
+  "runs": [
+   {
+    "p_new_stops": 50,
+    "milp_pop_covered": 966648.5890045166,
+    "greedy_pop_covered": 966648.5890045166,
+    "random_pop_covered": 75429.35292434692,
+    "mip_gap": 0.0,
+    "solve_s": 11.8,
+    "status": "Optimization terminated successfully. (HiGHS Status 7: Optim"
+   },
+   {
+    "p_new_stops": 150,
+    "milp_pop_covered": 2207792.164932251,
+    "greedy_pop_covered": 2207792.164932251,
+    "random_pop_covered": 231561.97969150543,
+    "mip_gap": 0.0,
+    "solve_s": 10.4,
+    "status": "Optimization terminated successfully. (HiGHS Status 7: Optim"
+   },
+   {
+    "p_new_stops": 400,
+    "milp_pop_covered": 3858800.44924736,
+    "greedy_pop_covered": 3858800.44924736,
+    "random_pop_covered": 736525.1729221344,
+    "mip_gap": 0.0,
+    "solve_s": 10.6,
+    "status": "Optimization terminated successfully. (HiGHS Status 7: Optim"
+   }
+  ]
+ },
+ "rationalisation": [
+  {
+   "retention_rho": 0.3,
+   "patterns_total": 1090,
+   "patterns_kept_milp": 423,
+   "fleet_before": 4242.097285338692,
+   "fleet_after_milp": 1504.907806007398,
+   "fleet_after_greedy": 1802.806857303588,
+   "patterns_kept_greedy": 383,
+   "mip_gap": 0.02120211699905539,
+   "solve_s": 120.0
+  },
+  {
+   "retention_rho": 0.5,
+   "patterns_total": 1090,
+   "patterns_kept_milp": 473,
+   "fleet_before": 4242.097285338692,
+   "fleet_after_milp": 1871.6835855210077,
+   "fleet_after_greedy": 2118.165618979342,
+   "patterns_kept_greedy": 459,
+   "mip_gap": 0.012246103311700215,
+   "solve_s": 120.0
+  },
+  {
+   "retention_rho": 0.7,
+   "patterns_total": 1090,
+   "patterns_kept_milp": 537,
+   "fleet_before": 4242.097285338692,
+   "fleet_after_milp": 2085.682989004099,
+   "fleet_after_greedy": 2328.552305156254,
+   "patterns_kept_greedy": 542,
+   "mip_gap": 0.005623625981806026,
+   "solve_s": 2.4
+  }
+ ],
+ "frequency_allocation": {
+  "fleet_budget_vehicles": 4242.097285338692,
+  "patterns_with_demand": 1089,
+  "mean_wait_min_current": 28.718449432480035,
+  "mean_wait_min_optimised": 11.013955676269356,
+  "improvement_pct": 61.64850159419548,
+  "fleet_used_current": 4241.884091804398,
+  "fleet_used_optimised": 4241.884091804398,
+  "note": "demand proxy = residents within 800 m of a stop, split equally among patterns at that stop; lower bound 0.5 dep/h, upper 120"
+ },
+ "raptor_vs_dijkstra": {
+  "pairs": 32,
+  "raptor_ms_per_query": 63.9461874961853,
+  "dijkstra_ms_per_query": 506.0001388192177,
+  "identical_pct": 71.875,
+  "raptor_slower_than_dijkstra_pct": 28.125,
+  "max_raptor_excess_min": 15.194592950750666,
+  "raptor_K8_identical_pct": 93.75,
+  "raptor_K8_max_excess_min": 15.194592950750666,
+  "raptor_K8_min_diff_min": -2.2603704079908007e-05,
+  "note": "Dijkstra allows unlimited transfers, RAPTOR is capped at 4 boardings; walk only after a ride in both"
+ }
+}
