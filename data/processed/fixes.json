@@ -1,0 +1,36 @@
+{
+ "fixes": [
+  {
+   "fix": "calendar_extended",
+   "affected": 1,
+   "note": "Source calendar expired 2021-09-29; re-dated to 2026-11-01..2027-12-31 (assumption: 2019 survey still represents service)"
+  },
+  {
+   "fix": "headway_floor_60s",
+   "affected": 36,
+   "note": "Headways <60 s (min 12 s) are not credible for one route; floored to 60 s"
+  },
+  {
+   "fix": "headway_over_2h_kept",
+   "affected": 1314,
+   "note": "Windows with headway >2 h kept as in source (flagged, sparse/low-confidence)"
+  },
+  {
+   "fix": "fast_or_nonpositive_legs_retimed",
+   "affected": 1685,
+   "note": "Legs >80 km/h or <=0 s re-timed at 25 km/h (min 20 s); later stops shifted"
+  },
+  {
+   "fix": "unused_stops_dropped",
+   "affected": 0,
+   "note": "Stops never served by any trip"
+  },
+  {
+   "fix": "metro_stations_from_osm",
+   "affected": 83,
+   "note": "Metro L1-L3 stops from OSM route relations 421705/421706/17625746; L3 relation ends at Cairo University (OSM mapping incomplete vs. full 34 stations)"
+  }
+ ],
+ "metro_speed_kmh": 37.23181059850571,
+ "metro_dwell_s": 25.0
+}
