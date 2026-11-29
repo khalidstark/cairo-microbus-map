@@ -21,3 +21,14 @@ def scan_export(src, dst, label):
 if __name__ == "__main__":
     print(scan_export("data/processed/scan_hex_worldpop.json", "web/data/scan_clusters.geojson", "TfC hexagons x WorldPop"))
     T = json.load(open("data/processed/tod_model.json")); json.dump(T, open("web/data/tod.json", "w"))
+
+def gap_export():
+    S = json.load(open("data/processed/gap/gap_summary_base.json")); h = S["headline"]
+    keep = dict(headline={k: (v["value"] if isinstance(v, dict) else v) for k, v in h.items()}, headline_ci={k: v["ci95"] for k, v in h.items() if isinstance(v, dict)}, components_median_min=S["components_median_min"], bounds=S["bounds"],
+                sensitivity=S["sensitivity"], car_model=S["car_model"], price_of_fast_access=S["price_of_fast_access"], distance=S["breakdowns"]["distance_km"], hour=S["breakdowns"]["hour"], worst_districts=S["worst_districts"], best_districts=S["best_districts"], caveats=S["caveats"])
+    try: keep["tod_effect"] = json.load(open("data/processed/gap/gap_tod_compare.json"))
+    except Exception: pass
+    json.dump(keep, open("web/data/gap_summary.json", "w"), default=float)
+    for n in ("districts", "od"):
+        open(f"web/data/gap_{n}.geojson", "w").write(open(f"data/processed/gap/gap_{n}_base.geojson").read())
+if __name__ == "__main__": gap_export()
