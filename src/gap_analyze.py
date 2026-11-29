@@ -1,4 +1,4 @@
-"""Transit-vs-car gap on TfC OD trips (Kigali / APP_183 method). usage: gap_analyze.py routed.parquet tag"""
+"""Transit-vs-car gap on TfC OD trips (Kigali / APP_183 method). usage: gap_analyze.py routed.parquet tag. Routing output (gap_run.py) and analysis output (gap_analysis_<tag>.parquet) are different files."""
 import sys, json, numpy as np, pandas as pd, geopandas as gpd
 RT = sys.argv[1] if len(sys.argv) > 1 else "data/processed/gap/gap_trips_base.parquet"; TAG = sys.argv[2] if len(sys.argv) > 2 else "base"
 rng = np.random.default_rng(9)
@@ -20,7 +20,7 @@ b = np.linalg.lstsq(Xs, y, rcond=None)[0]; bl = np.linalg.lstsq(Xs, ylen, rcond=
 T["car_s"] = np.exp(X(T) @ b); T["car_km"] = np.exp(X(T) @ bl); T["car_lo"] = T.car_s * np.exp(-q); T["car_hi"] = T.car_s * np.exp(q)
 carmodel = dict(n=len(S), cv_mape_pct=mape, cv_r2_log=float(1 - (res ** 2).sum() / ((y - y.mean()) ** 2).sum()), conformal90_halfwidth_pct=float(100 * (np.exp(q) - 1)), conformal_cv_coverage=float(np.mean(cov)),
                 median_tomtom_speed_kmh=float(np.median(S.len_m / S.time_s * 3.6)), circuity_road_vs_euclid=float(np.median(S.len_m / 1000 / S.euclid_km)))
-T = T.merge(pd.read_parquet(RT), on="tid", how="inner")  # routed sample only
+T["mode"] = T["mode"].fillna("unknown"); T = T.merge(pd.read_parquet(RT), on="tid", how="inner")  # routed sample only
 # ---- gap (transit door-to-door minus car drive time; drive-only is conservative for transit)
 def v(name): return T[f"{name}_ok"].fillna(False).astype(bool)
 SLN = T.SL800_ok.notna()
@@ -51,6 +51,12 @@ for nm, f in {"car_faster_share": lambda d: (d.tr_min > d.car_min).mean(), "medi
 # car-time uncertainty propagation: share where transit slower even if car is at the slow end of its 90% interval
 head["car_faster_even_if_car_slow_end"] = float((D.tr_min > D.car_hi / 60).mean()); head["car_faster_if_car_fast_end"] = float((D.tr_min > D.car_lo / 60).mean())
 comp = {k: float(D[f"K3_{k}"].median() / 60) for k in ("acc", "xfer_walk", "wait", "iv", "egr")}; comp_mean = {k: float(D[f"K3_{k}"].mean() / 60) for k in ("acc", "xfer_walk", "wait", "iv", "egr")}
+# ---- bounds: expected-wait model is pessimistic when parallel routes overlap (no common-lines pooling)
+bounds = {}
+for lab, f in (("waits_halved", 0.5), ("zero_wait_perfect_connections", 0.0)):
+    tm = (D.K3_total - (1 - f) * D.K3_wait) / 60; bounds[lab] = dict(car_faster_share=float((tm > D.car_min).mean()), median_gap_min=float((tm - D.car_min).median()), median_ratio=float((tm / D.car_min).median()))
+tm = (D.K3_total - D.K3_wait) / 60; bounds["zero_wait_and_car_at_slow_end"] = dict(car_faster_share=float((tm > D.car_hi / 60).mean()))
+bounds["zero_wait_and_car_plus5min_parking"] = dict(car_faster_share=float((tm > D.car_min + 5).mean()), median_gap_min=float((tm - D.car_min - 5).median()))
 # ---- price of fast access
 EG = 2.6  # 2019 -> 2026 price factor so that UberX-like 3 km/10 min = about 50 EGP (matches the sibling-project anchor 'uber_2to4km_fare_egp = 50')
 def alt_cost(r):
@@ -100,8 +106,8 @@ for nm, r in Dd.iterrows():
     gj = Dg.loc[nm].geometry.simplify(0.003).__geo_interface__
     dfe.append({"type": "Feature", "properties": {"name": nm, "n": int(r.n), "gap_min": None if np.isnan(r.med_gap) else round(r.med_gap, 1), "ratio": None if np.isnan(r.med_ratio) else round(r.med_ratio, 2), "unreach": round(r.unreachable, 2), "transfers": None if np.isnan(r.transfers) else round(r.transfers, 2), "walk_min": None if np.isnan(r.med_walk) else round(r.med_walk, 1)}, "geometry": gj})
 json.dump({"type": "FeatureCollection", "features": dfe}, open(f"data/processed/gap/gap_districts_{TAG}.geojson", "w"))
-out = dict(tag=TAG, headline=head, components_median_min=comp, components_mean_min=comp_mean, sensitivity=sens, car_model=carmodel, price_of_fast_access=pfa, breakdowns=by, worst_districts=Dd.head(8).round(2).reset_index().to_dict("records"), best_districts=Dd.tail(5).round(2).reset_index().to_dict("records"),
+out = dict(tag=TAG, headline=head, components_median_min=comp, bounds=bounds, components_mean_min=comp_mean, sensitivity=sens, car_model=carmodel, price_of_fast_access=pfa, breakdowns=by, worst_districts=Dd.head(8).round(2).reset_index().to_dict("records"), best_districts=Dd.tail(5).round(2).reset_index().to_dict("records"),
            caveats="Survey time = interview time used as departure-hour proxy; survey sample unweighted; transit times are modelled (no observed durations); car time from TomTom historic traffic (520-trip sample, log-log model).")
 json.dump(out, open(f"data/processed/gap/gap_summary_{TAG}.json", "w"), indent=1, default=float)
-T[["tid", "mode", "grp", "hr", "euclid_km", "odist", "ddist", "tr_min", "car_min", "gap_min", "ratio", "transfers", "K3_acc", "K3_wait", "K3_iv", "K3_xfer_walk", "K3_egr", "K3_fare", "car_lo", "car_hi"]].round(2).to_parquet(f"data/processed/gap/gap_trips_{TAG}.parquet")
-print(json.dumps({k: out[k] for k in ("headline", "components_median_min", "sensitivity", "car_model", "price_of_fast_access")}, indent=1, default=float)); print(Dd.head(8).round(2).to_string())
+T[["tid", "mode", "grp", "hr", "euclid_km", "odist", "ddist", "tr_min", "car_min", "gap_min", "ratio", "transfers", "K3_acc", "K3_wait", "K3_iv", "K3_xfer_walk", "K3_egr", "K3_fare", "car_lo", "car_hi"]].round(2).to_parquet(f"data/processed/gap/gap_analysis_{TAG}.parquet")
+print(json.dumps({k: out[k] for k in ("headline", "bounds", "components_median_min", "sensitivity", "car_model", "price_of_fast_access")}, indent=1, default=float)); print(Dd.head(8).round(2).to_string())

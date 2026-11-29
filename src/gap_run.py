@@ -6,10 +6,12 @@ sys.path.insert(0, "src"); import router
 NETP = sys.argv[1] if len(sys.argv) > 1 else "data/processed/network.json"
 NSAMP = int(sys.argv[3]) if len(sys.argv) > 3 else 4500; SLN = 1500  # trips (of the sample) that also get the slow straight-line policy
 OUT = sys.argv[2] if len(sys.argv) > 2 else "data/processed/gap/gap_trips_base.parquet"
-WALK = 1.25
+import os; FAST = bool(os.environ.get("FAST")); WALK = 1.25
 T = pd.read_parquet("data/raw/gap_trips.parquet"); ACC = pickle.load(open("data/raw/gap_access.pkl", "rb"))
 net = None
-IDX = np.sort(np.random.default_rng(2).choice(len(T), min(NSAMP, len(T)), replace=False)); SAMPLE_POS = {int(i): k for k, i in enumerate(np.random.default_rng(3).permutation(IDX))}
+IDX = np.sort(np.random.default_rng(2).choice(len(T), min(4500, len(T)), replace=False))
+SUB = np.sort(np.random.default_rng(7).choice(IDX, NSAMP, replace=False)) if NSAMP < len(IDX) else IDX
+SAMPLE_POS = {int(i): k for k, i in enumerate(np.random.default_rng(3).permutation(IDX))}
 def init():
     global net; net = router.Net(NETP)
 def pick(i, side, K=None, R=1500):
@@ -40,22 +42,23 @@ def plan(oa, da, t0, pen=0):
     j = best[1]; eg = dict(da)[j["dest_stop"]]; d = decompose(j, t0, eg); d.update(total=j["arrive"] - t0, boardings=j["k"], fare=j["fare"]); return d
 def work(i):
     r = T.iloc[i]; t0 = max(r.hr * 3600 + 1800, 23400 + 60); t0 = min(t0, 82000); out = {}
-    V = {"K1": (1, 1500), "K3": (3, 1500), "K5": (5, 1500), "R800": (None, 800)}
+    V = {"K1": (1, 1500), "K3": (3, 1500), "K5": (5, 1500), "R800": (None, 800)} if not FAST else {"K3": (3, 1500)}
     for name, (K, R) in V.items():
         d = plan(pick(i, "o", K, R), pick(i, "d", K, R), t0)
         out[name] = d
-        if name == "K3":
+        if name == "K3" and not FAST:
             for pen in (300, 600): out[f"K3p{pen}"] = plan(pick(i, "o", K, R), pick(i, "d", K, R), t0, pen)
-    if SAMPLE_POS[i] < SLN:
+    if SAMPLE_POS[i] < SLN and not FAST:
         oa = net.access(r.olat, r.olon); da = net.access(r.dlat, r.dlon); out["SL800"] = plan(oa, da, t0)
     else: out["SL800"] = None
     return i, out
 if __name__ == "__main__":
-    with Pool(5, initializer=init) as P: res = dict(P.imap_unordered(work, [int(i) for i in IDX], chunksize=20))
+    with Pool(5, initializer=init) as P: res = dict(P.imap_unordered(work, [int(i) for i in SUB], chunksize=20))
     rows = []
-    for i in [int(i) for i in IDX]:
+    for i in [int(i) for i in SUB]:
         row = dict(tid=int(T.tid[i]))
         for v, d in res[i].items():
+            if FAST and v == "SL800": continue
             if d is None: row[f"{v}_ok"] = False if (v != "SL800" or SAMPLE_POS[i] < SLN) else np.nan; continue
             row[f"{v}_ok"] = True
             for k, x in d.items(): row[f"{v}_{k}"] = x

@@ -1,0 +1,599 @@
+{
+ "tag": "base",
+ "headline": {
+  "n_trips": 4500,
+  "n_routed_K3": 3766,
+  "share_unreachable_K3": 0.1631111111111111,
+  "car_faster_share": {
+   "value": 0.9989378651088688,
+   "ci95": [
+    0.9978757302177377,
+    0.9997344662772172
+   ]
+  },
+  "median_gap_min": {
+   "value": 35.067083436502514,
+   "ci95": [
+    34.43225637089226,
+    35.90733118967789
+   ]
+  },
+  "median_ratio": {
+   "value": 2.7850502553852547,
+   "ci95": [
+    2.742333542451242,
+    2.818646379885343
+   ]
+  },
+  "transfer_share": {
+   "value": 0.8337758895379713,
+   "ci95": [
+    0.8216874668082846,
+    0.8448021773765269
+   ]
+  },
+  "two_plus_transfers": {
+   "value": 0.5238980350504514,
+   "ci95": [
+    0.5079660116834838,
+    0.5403611258629846
+   ]
+  },
+  "median_wait_min": {
+   "value": 12.070833333333333,
+   "ci95": [
+    11.618645833333334,
+    12.517083333333334
+   ]
+  },
+  "median_iv_min": {
+   "value": 26.208333333333332,
+   "ci95": [
+    25.2,
+    26.866666666666667
+   ]
+  },
+  "median_access_walk_min": {
+   "value": 5.309957091954058,
+   "ci95": [
+    5.199730300944969,
+    5.464457157641946
+   ]
+  },
+  "median_egress_min": {
+   "value": 5.030330938603595,
+   "ci95": [
+    4.872299434658653,
+    5.170433104659552
+   ]
+  },
+  "median_fare": {
+   "value": 20.0,
+   "ci95": [
+    19.5,
+    20.0
+   ]
+  },
+  "car_faster_even_if_car_slow_end": 0.9763674986723314,
+  "car_faster_if_car_fast_end": 0.9997344662772172
+ },
+ "components_median_min": {
+  "acc": 5.309957091954058,
+  "xfer_walk": 3.007475357017348,
+  "wait": 12.070833333333333,
+  "iv": 26.208333333333332,
+  "egr": 5.030330938603595
+ },
+ "components_mean_min": {
+  "acc": 6.016613033440885,
+  "xfer_walk": 3.3646343314385265,
+  "wait": 15.026243582935033,
+  "iv": 30.516679943352806,
+  "egr": 5.784742676754277
+ },
+ "sensitivity": {
+  "K1": {
+   "label": "1 nearest stop each end (<=1500 m street)",
+   "share_feasible": 0.7984444444444444,
+   "transfer_share": 0.9112162538268856,
+   "median_total_min": 64.33384475441635,
+   "median_walk_min": 13.120799142277248,
+   "car_faster_share": 0.9994433620929585,
+   "median_boardings": 3.0
+  },
+  "K3": {
+   "label": "3 nearest",
+   "share_feasible": 0.8368888888888889,
+   "transfer_share": 0.8337758895379713,
+   "median_total_min": 55.8373617690555,
+   "median_walk_min": 14.464868810779903,
+   "car_faster_share": 0.9989378651088688,
+   "median_boardings": 3.0
+  },
+  "K5": {
+   "label": "5 nearest",
+   "share_feasible": 0.8291111111111111,
+   "transfer_share": 0.794961136424551,
+   "median_total_min": 54.09026398691628,
+   "median_walk_min": 15.30563163508058,
+   "car_faster_share": 0.9983918520503886,
+   "median_boardings": 2.0
+  },
+  "R800": {
+   "label": "all stops <= 800 m street",
+   "share_feasible": 0.6886666666666666,
+   "transfer_share": 0.7847692804130365,
+   "median_total_min": 51.76944115099104,
+   "median_walk_min": 13.875150896569625,
+   "car_faster_share": 0.9980638915779284,
+   "median_boardings": 2.0
+  },
+  "SL800": {
+   "label": "all stops <= 800 m straight-line x1.3 (product)",
+   "share_feasible": 0.7426666666666667,
+   "transfer_share": 0.7630161579892281,
+   "median_total_min": 48.2204631159552,
+   "median_walk_min": 12.959641254382461,
+   "car_faster_share": 0.9946140035906643,
+   "median_boardings": 2.0
+  },
+  "K3p300": {
+   "label": "3 nearest, generalised time with 5-min transfer penalty",
+   "share_feasible": 0.8368888888888889,
+   "transfer_share": 0.7867764206054169,
+   "car_faster_share": 0.9989378651088688
+  },
+  "K3p600": {
+   "label": "3 nearest, generalised time with 10-min transfer penalty",
+   "share_feasible": 0.8368888888888889,
+   "transfer_share": 0.7466808284652151,
+   "car_faster_share": 0.9989378651088688
+  }
+ },
+ "car_model": {
+  "n": 520,
+  "cv_mape_pct": 17.66914109853035,
+  "cv_r2_log": 0.8510056712522014,
+  "conformal90_halfwidth_pct": 43.132957106157434,
+  "conformal_cv_coverage": 0.8988589743589743,
+  "median_tomtom_speed_kmh": 31.72715960187465,
+  "circuity_road_vs_euclid": 1.4957805294088007
+ },
+ "price_of_fast_access": {
+  "n_fast_mode_trips": 614,
+  "n_faster_and_costlier": 567,
+  "share_alt_faster": 0.998371335504886,
+  "median_egp_per_min_saved": 0.666262930951008,
+  "p25": 0.3504041992236766,
+  "p75": 1.225781360590084,
+  "median_minutes_saved": 37.58119149740505,
+  "median_extra_egp": 23.23888965832056,
+  "median_by_mode": {
+   "private_car": 0.42264912365015944,
+   "taxi": 2.360501150292375,
+   "tuktuk": 0.8057307035474609,
+   "private_motorcycle": 0.6948335966693301
+  },
+  "n_by_mode": {
+   "private_car": 227,
+   "taxi": 70,
+   "tuktuk": 129,
+   "private_motorcycle": 141
+  },
+  "share_price_below_rider_vot": 0.3950617283950617,
+  "ci95_median": [
+   0.6158419407798891,
+   0.7356785315718536
+  ],
+  "sensitivity": {
+   "cost_x0.6": 0.39975775857060475,
+   "cost_x1.4": 0.9327681033314111
+  },
+  "assumptions": "Fares: transit = router fare model; taxi/ride-hail = 2.6x(7.25+2.70/km+0.40/min) (2019 Uber card scaled to the 50 EGP anchor); tuk-tuk 0.55x, motorcycle taxi 0.45x taxi (FLAGGED); private car 3 EGP/km running cost (FLAGGED). Alternative time = TomTom-modelled car time (motorcycle x0.85 FLAGGED). Value of time = 50% of rider hourly income from the band midpoint."
+ },
+ "breakdowns": {
+  "distance_km": {
+   "<3": {
+    "n": 935,
+    "reachable": 0.8491978609625669,
+    "car_faster": 0.9987405541561712,
+    "median_gap": 23.349886001590505,
+    "median_ratio": 3.515399603316572,
+    "transfer_share": 0.5717884130982368
+   },
+   "3-6": {
+    "n": 1029,
+    "reachable": 0.9008746355685131,
+    "car_faster": 0.9978425026968716,
+    "median_gap": 28.500811162513113,
+    "median_ratio": 2.8283233783056785,
+    "transfer_share": 0.8133764832793959
+   },
+   "6-10": {
+    "n": 1012,
+    "reachable": 0.9209486166007905,
+    "car_faster": 0.9989270386266095,
+    "median_gap": 37.786586176076895,
+    "median_ratio": 2.695293254081864,
+    "transfer_share": 0.9184549356223176
+   },
+   "10-20": {
+    "n": 1101,
+    "reachable": 0.8038147138964578,
+    "car_faster": 1.0,
+    "median_gap": 48.61188404623515,
+    "median_ratio": 2.556753680460072,
+    "transfer_share": 0.9661016949152542
+   },
+   ">20": {
+    "n": 423,
+    "reachable": 0.5390070921985816,
+    "car_faster": 1.0,
+    "median_gap": 65.94328046404188,
+    "median_ratio": 2.4994051927257175,
+    "transfer_share": 0.9692982456140351
+   }
+  },
+  "observed_mode": {
+   "private_bus": {
+    "n": 115,
+    "reachable": 0.7391304347826086,
+    "car_faster": 1.0,
+    "median_gap": 40.51008826724956,
+    "median_ratio": 2.896107688631147,
+    "transfer_share": 0.9176470588235294
+   },
+   "private_car": {
+    "n": 357,
+    "reachable": 0.7535014005602241,
+    "car_faster": 0.9962825278810409,
+    "median_gap": 42.25200579153322,
+    "median_ratio": 2.9033630059104194,
+    "transfer_share": 0.8550185873605948
+   },
+   "private_motorcycle": {
+    "n": 212,
+    "reachable": 0.6792452830188679,
+    "car_faster": 1.0,
+    "median_gap": 35.12390885800535,
+    "median_ratio": 3.1331839083768247,
+    "transfer_share": 0.7638888888888888
+   },
+   "taxi": {
+    "n": 93,
+    "reachable": 0.7526881720430108,
+    "car_faster": 1.0,
+    "median_gap": 37.498449350436644,
+    "median_ratio": 3.023783151470254,
+    "transfer_share": 0.9
+   },
+   "transit-using": {
+    "n": 3243,
+    "reachable": 0.8707986432315757,
+    "car_faster": 0.9989376770538244,
+    "median_gap": 35.05917059295962,
+    "median_ratio": 2.704809233534286,
+    "transfer_share": 0.851628895184136
+   },
+   "tuktuk": {
+    "n": 155,
+    "reachable": 0.8451612903225807,
+    "car_faster": 1.0,
+    "median_gap": 30.315012197836747,
+    "median_ratio": 3.8173039873784473,
+    "transfer_share": 0.6106870229007634
+   },
+   "walk": {
+    "n": 181,
+    "reachable": 0.7790055248618785,
+    "car_faster": 1.0,
+    "median_gap": 26.524766252935223,
+    "median_ratio": 3.1097251275187214,
+    "transfer_share": 0.6666666666666666
+   }
+  },
+  "hour": {
+   "6": {
+    "n": 96,
+    "reachable": 0.84375,
+    "car_faster": 1.0,
+    "median_gap": 37.53034572066862,
+    "median_ratio": 2.759057879507206,
+    "transfer_share": 0.8395061728395061
+   },
+   "7": {
+    "n": 351,
+    "reachable": 0.8774928774928775,
+    "car_faster": 1.0,
+    "median_gap": 34.53345555046022,
+    "median_ratio": 2.742350556056745,
+    "transfer_share": 0.8766233766233766
+   },
+   "8": {
+    "n": 534,
+    "reachable": 0.850187265917603,
+    "car_faster": 1.0,
+    "median_gap": 35.09905416275489,
+    "median_ratio": 2.7833256612876927,
+    "transfer_share": 0.8414096916299559
+   },
+   "9": {
+    "n": 497,
+    "reachable": 0.8430583501006036,
+    "car_faster": 1.0,
+    "median_gap": 37.94034083511586,
+    "median_ratio": 2.857947066482692,
+    "transfer_share": 0.8496420047732697
+   },
+   "10": {
+    "n": 204,
+    "reachable": 0.8235294117647058,
+    "car_faster": 0.9940476190476191,
+    "median_gap": 33.787089357490416,
+    "median_ratio": 2.789897288924157,
+    "transfer_share": 0.8571428571428571
+   },
+   "11": {
+    "n": 78,
+    "reachable": 0.7051282051282052,
+    "car_faster": 1.0,
+    "median_gap": 33.693072851395414,
+    "median_ratio": 2.9523616764098186,
+    "transfer_share": 0.7818181818181819
+   },
+   "12": {
+    "n": 101,
+    "reachable": 0.8415841584158416,
+    "car_faster": 1.0,
+    "median_gap": 39.67722355094703,
+    "median_ratio": 2.8353570534799175,
+    "transfer_share": 0.8470588235294118
+   },
+   "13": {
+    "n": 145,
+    "reachable": 0.7448275862068966,
+    "car_faster": 1.0,
+    "median_gap": 36.13237596232133,
+    "median_ratio": 2.965649023306204,
+    "transfer_share": 0.7962962962962963
+   },
+   "14": {
+    "n": 144,
+    "reachable": 0.8263888888888888,
+    "car_faster": 1.0,
+    "median_gap": 39.697713482484474,
+    "median_ratio": 3.0831728008988737,
+    "transfer_share": 0.8151260504201681
+   },
+   "15": {
+    "n": 346,
+    "reachable": 0.8554913294797688,
+    "car_faster": 1.0,
+    "median_gap": 33.508637643919826,
+    "median_ratio": 2.8413052168140496,
+    "transfer_share": 0.8209459459459459
+   },
+   "16": {
+    "n": 588,
+    "reachable": 0.8384353741496599,
+    "car_faster": 1.0,
+    "median_gap": 32.83690639768408,
+    "median_ratio": 2.6522372731689137,
+    "transfer_share": 0.8336713995943205
+   },
+   "17": {
+    "n": 605,
+    "reachable": 0.8611570247933884,
+    "car_faster": 0.9980806142034548,
+    "median_gap": 35.90867528357309,
+    "median_ratio": 2.7337940748483223,
+    "transfer_share": 0.8272552783109405
+   },
+   "18": {
+    "n": 563,
+    "reachable": 0.872113676731794,
+    "car_faster": 0.9979633401221996,
+    "median_gap": 34.269906104242835,
+    "median_ratio": 2.7146402874666555,
+    "transfer_share": 0.835030549898167
+   },
+   "19": {
+    "n": 117,
+    "reachable": 0.8632478632478633,
+    "car_faster": 0.9900990099009901,
+    "median_gap": 33.71385127051362,
+    "median_ratio": 2.8518057750957317,
+    "transfer_share": 0.7722772277227723
+   },
+   "20": {
+    "n": 39,
+    "reachable": 0.7948717948717948,
+    "car_faster": 1.0,
+    "median_gap": 40.10242376943799,
+    "median_ratio": 3.5644384130146074,
+    "transfer_share": 0.7096774193548387
+   },
+   "21": {
+    "n": 28,
+    "reachable": 0.5357142857142857,
+    "car_faster": 1.0,
+    "median_gap": 46.48949801998151,
+    "median_ratio": 3.6369683786713902,
+    "transfer_share": 0.8
+   },
+   "22": {
+    "n": 32,
+    "reachable": 0.40625,
+    "car_faster": 1.0,
+    "median_gap": 22.72479260408649,
+    "median_ratio": 3.086367864814791,
+    "transfer_share": 0.6923076923076923
+   },
+   "23": {
+    "n": 32,
+    "reachable": 0.25,
+    "car_faster": 1.0,
+    "median_gap": 36.295340082330924,
+    "median_ratio": 3.0038712442834745,
+    "transfer_share": 0.75
+   }
+  }
+ },
+ "worst_districts": [
+  {
+   "odist": "New Cairo-1",
+   "n": 172.0,
+   "unreachable": 0.45,
+   "med_gap": 57.52,
+   "med_ratio": 2.9,
+   "car_faster": 1.0,
+   "transfers": 0.82,
+   "med_walk": 15.11
+  },
+  {
+   "odist": "Zemam Out",
+   "n": 126.0,
+   "unreachable": 0.71,
+   "med_gap": 55.95,
+   "med_ratio": 2.84,
+   "car_faster": 1.0,
+   "transfers": 0.81,
+   "med_walk": 20.97
+  },
+  {
+   "odist": "Auseem",
+   "n": 71.0,
+   "unreachable": 0.25,
+   "med_gap": 51.01,
+   "med_ratio": 3.66,
+   "car_faster": 1.0,
+   "transfers": 0.89,
+   "med_walk": 14.11
+  },
+  {
+   "odist": "Khsos",
+   "n": 29.0,
+   "unreachable": 0.14,
+   "med_gap": 49.6,
+   "med_ratio": 3.13,
+   "car_faster": 0.96,
+   "transfers": 0.92,
+   "med_walk": 19.84
+  },
+  {
+   "odist": "Badrashain",
+   "n": 36.0,
+   "unreachable": 0.33,
+   "med_gap": 49.18,
+   "med_ratio": 2.85,
+   "car_faster": 1.0,
+   "transfers": 0.67,
+   "med_walk": 15.07
+  },
+  {
+   "odist": "Shubra Al-Khayma 1",
+   "n": 205.0,
+   "unreachable": 0.07,
+   "med_gap": 47.21,
+   "med_ratio": 3.49,
+   "car_faster": 1.0,
+   "transfers": 0.81,
+   "med_walk": 14.45
+  },
+  {
+   "odist": "Shubra Al-Khayma 2",
+   "n": 123.0,
+   "unreachable": 0.1,
+   "med_gap": 46.53,
+   "med_ratio": 3.57,
+   "car_faster": 1.0,
+   "transfers": 0.83,
+   "med_walk": 14.13
+  },
+  {
+   "odist": "New Cairo-2",
+   "n": 36.0,
+   "unreachable": 0.86,
+   "med_gap": 43.9,
+   "med_ratio": 2.58,
+   "car_faster": 1.0,
+   "transfers": 1.0,
+   "med_walk": 23.99
+  }
+ ],
+ "best_districts": [
+  {
+   "odist": "Al-Aguza",
+   "n": 80.0,
+   "unreachable": 0.01,
+   "med_gap": 24.38,
+   "med_ratio": 2.39,
+   "car_faster": 1.0,
+   "transfers": 0.87,
+   "med_walk": 13.23
+  },
+  {
+   "odist": "Abdin",
+   "n": 51.0,
+   "unreachable": 0.08,
+   "med_gap": 23.66,
+   "med_ratio": 2.24,
+   "car_faster": 0.98,
+   "transfers": 0.89,
+   "med_walk": 11.12
+  },
+  {
+   "odist": "DuqqI",
+   "n": 78.0,
+   "unreachable": 0.03,
+   "med_gap": 21.25,
+   "med_ratio": 2.52,
+   "car_faster": 1.0,
+   "transfers": 0.86,
+   "med_walk": 12.75
+  },
+  {
+   "odist": "Bulaq Al-DakrUr",
+   "n": 124.0,
+   "unreachable": 0.15,
+   "med_gap": 21.03,
+   "med_ratio": 2.42,
+   "car_faster": 0.99,
+   "transfers": 0.87,
+   "med_walk": 16.89
+  },
+  {
+   "odist": "Shaykh Zayed",
+   "n": 26.0,
+   "unreachable": 1.0,
+   "med_gap": NaN,
+   "med_ratio": NaN,
+   "car_faster": NaN,
+   "transfers": NaN,
+   "med_walk": NaN
+  }
+ ],
+ "caveats": "Survey time = interview time used as departure-hour proxy; survey sample unweighted; transit times are modelled (no observed durations); car time from TomTom historic traffic (520-trip sample, log-log model).",
+ "bounds": {
+  "waits_halved": {
+   "car_faster_share": 0.9981412639405205,
+   "median_gap_min": 28.007916666666667,
+   "median_ratio": 2.4421799172155807
+  },
+  "zero_wait_perfect_connections": {
+   "car_faster_share": 0.9915029208709506,
+   "median_gap_min": 20.800833333333337,
+   "median_ratio": 2.0758314054366687
+  },
+  "zero_wait_and_car_at_slow_end": {
+   "car_faster_share": 0.9107806691449815
+  },
+  "zero_wait_and_car_plus5min_parking": {
+   "car_faster_share": 0.9471587891662241,
+   "median_gap_min": 15.800833333333335
+  },
+  "zero_wait_zero_transfer_walk_car_slow_end": {
+   "car_faster_share": 0.8369622942113648
+  }
+ }
+}
