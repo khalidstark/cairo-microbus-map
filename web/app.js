@@ -54,6 +54,7 @@ function applyTheme(t, persist) {
   b.setAttribute('aria-label', t === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
   document.querySelector('meta[name=theme-color]').content = t === 'dark' ? '#0c1016' : '#f5f1e8';
   if (ready) paintTheme();
+  document.dispatchEvent(new CustomEvent('cmm:theme', { detail: t }));
 }
 $('#theme').addEventListener('click', () => applyTheme(theme() === 'dark' ? 'light' : 'dark', true));
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => { let s = null; try { s = localStorage.getItem('cmm-theme'); } catch (_) {} if (!s) applyTheme(e.matches ? 'dark' : 'light'); });
@@ -64,6 +65,8 @@ function selectTab(id) {
   $$('.tabs [role=tab]').forEach(t => { const on = t.id === 'tab-' + id; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; });
   $$('.pane').forEach(p => p.hidden = p.id !== 'pane-' + id);
   if (id === 'insights') animateBars();
+  S.tab = id; if (ready) paintTheme();
+  document.dispatchEvent(new CustomEvent('cmm:tab', { detail: id }));
 }
 $$('.tabs [role=tab]').forEach((t, i, all) => {
   t.addEventListener('click', () => { selectTab(t.id.slice(4)); if (MOBILE() && S.sheet === 'peek') setSheet('half'); });
@@ -117,6 +120,8 @@ function finishBoot() {
   $('#loader').classList.add('done');
   paintTheme(); setSheet('peek', true);
   tryOptional();
+  window.CMM = { map, S, css, theme, setSheet, selectTab, setTime, paintTheme, MOBILE, REDUCED, esc };
+  document.dispatchEvent(new CustomEvent('cmm:ready'));
   const core = new maplibregl.LngLatBounds([31.08, 29.90], [31.50, 30.16]);
   map.fitBounds(core, { padding: MOBILE() ? { top: 80, bottom: 230, left: 6, right: 6 } : { left: 440, top: 60, right: 30, bottom: 30 }, duration: REDUCED ? 0 : 2200, maxZoom: 12 });
   const q = new URLSearchParams(location.search); if (q.has('demo')) runDemo(+q.get('demo'));
@@ -184,7 +189,7 @@ function paintTheme() {
   map.setLayoutProperty('ref-dark', 'visibility', d ? 'visible' : 'none');
   map.setPaintProperty('bg', 'background-color', d ? '#0f1217' : '#e9e4d8');
   if (!map.getLayer('l-bus')) return;
-  const dim = !!S.res;
+  const dim = !!S.res || S.tab === 'evidence';
   map.setPaintProperty('l-bus', 'line-opacity', (d ? .62 : .5) * (dim ? .3 : 1));
   map.setPaintProperty('l-micro', 'line-opacity', (d ? .72 : .58) * (dim ? .3 : 1));
   map.setPaintProperty('l-metro-case', 'line-color', d ? '#f4f6f9' : '#14110c');
@@ -372,14 +377,14 @@ function hitLine(pt) {
   if (!fs.length) return null; return fs.sort((a, b) => (a.layer.id === 'l-metro' ? -1e3 : 0) - (b.layer.id === 'l-metro' ? -1e3 : 0) || b.properties.tph_peak - a.properties.tph_peak)[0];
 }
 function onMapClick(e) {
-  if (!ready) return;
+  if (!ready || S.tab === 'evidence') return;
   if (S.inspect) { const f = hitLine(e.point); if (f) { S.pinned = f.properties.id; showCard(f.properties, true); setHl(f.properties.id); } else { S.pinned = null; hideCard(); } return; }
   const ll = [e.lngLat.lat, e.lngLat.lng];
   if (!S.A) setPoint('A', ll); else if (!S.B) setPoint('B', ll); else setPoint('B', ll);
   if (MOBILE() && S.sheet === 'full') setSheet('half');
 }
 function onMapHover(e) {
-  if (!ready || e.originalEvent.pointerType === 'touch') return;
+  if (!ready || S.tab === 'evidence' || e.originalEvent.pointerType === 'touch') return;
   if (S.pinned) return;
   const f = hitLine(e.point);
   map.getCanvas().style.cursor = f ? 'pointer' : (S.inspect ? 'help' : 'crosshair');

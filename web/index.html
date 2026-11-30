@@ -3,17 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Cairo Microbus Map - Digital Matatus for Greater Cairo</title>
-<meta name="description" content="A Digital-Matatus-style map and multimodal journey planner for Greater Cairo's informal microbus network, metro, buses and walking, with a transit-desert layer.">
+<title>Cairo Microbus Map - Digital Matatus and the transit-vs-car evidence for Greater Cairo</title>
+<meta name="description" content="A Digital-Matatus-style map and multimodal journey planner for Greater Cairo's microbus network, metro, buses and walking, plus an Evidence tab: transit vs car gap, time-of-day traffic, disruption resilience and transit-desert scans.">
 <meta name="theme-color" content="#f5f1e8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Naskh+Arabic:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.css">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="analysis.css">
 <script>
   // set theme before paint
   (function(){var t=null;try{t=localStorage.getItem('cmm-theme')}catch(e){}
+  try{var q=new URLSearchParams(location.search).get('theme');if(q==='dark'||q==='light')t=q}catch(e){}
   if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
   document.documentElement.dataset.theme=t;})();
 </script>
@@ -44,8 +46,9 @@
   </header>
   <nav class="tabs" role="tablist" aria-label="Panel sections">
     <button role="tab" id="tab-plan" aria-controls="pane-plan" aria-selected="true">Plan</button>
-    <button role="tab" id="tab-layers" aria-controls="pane-layers" aria-selected="false" tabindex="-1">Map layers</button>
+    <button role="tab" id="tab-layers" aria-controls="pane-layers" aria-selected="false" tabindex="-1"><span class="lg-only">Map layers</span><span class="sm-only">Layers</span></button>
     <button role="tab" id="tab-insights" aria-controls="pane-insights" aria-selected="false" tabindex="-1">Insights</button>
+    <button role="tab" id="tab-evidence" aria-controls="pane-evidence" aria-selected="false" tabindex="-1">Evidence</button>
   </nav>
 
   <div class="panel-body" id="body">
@@ -75,22 +78,25 @@
       <div class="time card">
         <div class="time-head"><span class="eyebrow">Departure</span><output id="timeOut" for="timeRange">08:00</output></div>
         <div class="seg seg-4" role="radiogroup" aria-label="Time of day presets" id="presets">
-          <button role="radio" data-t="28800" aria-checked="true"><b>Peak</b><small>08:00</small></button>
+          <button role="radio" data-t="28800" aria-checked="true"><b>Morning</b><small>08:00</small></button>
           <button role="radio" data-t="46800" aria-checked="false"><b>Midday</b><small>13:00</small></button>
-          <button role="radio" data-t="61200" aria-checked="false"><b>Evening</b><small>17:00</small></button>
+          <button role="radio" data-t="63000" aria-checked="false"><b>Peak</b><small>17:30</small></button>
           <button role="radio" data-t="75600" aria-checked="false"><b>Night</b><small>21:00</small></button>
         </div>
         <input id="timeRange" type="range" min="18000" max="84600" step="300" value="28800" aria-label="Custom departure time">
         <div class="ticks" aria-hidden="true"><span>05:00</span><span>12:00</span><span>18:00</span><span>23:30</span></div>
+        <p class="note time-note">Run times follow measured hourly traffic. Headways stay constant per route.</p>
       </div>
 
       <div id="empty" class="empty">
         <h2>How it works</h2>
         <ol class="steps">
           <li><b>1</b><span><strong>Drop A, then B.</strong> Tap the map or search any stop, in English or Arabic.</span></li>
-          <li><b>2</b><span><strong>Pick a time.</strong> Peak, midday, evening or night. Microbus frequency changes, and so do the results.</span></li>
+          <li><b>2</b><span><strong>Pick a time.</strong> Morning, midday, the 17:30 peak or night. Headways are fixed per route; run times change with the hour from measured traffic.</span></li>
           <li><b>3</b><span><strong>Compare.</strong> Fastest, fewest transfers or cheapest, across microbus, bus, metro and walking.</span></li>
+          <li class="ev-step"><b>4</b><span><strong>Check the evidence.</strong> The Evidence tab tests transit against the car, traffic by hour, what happens if the metro fails, and whether transit deserts are real.</span></li>
         </ol>
+        <button type="button" class="ev-teaser" data-open-evidence>Open the evidence <span aria-hidden="true">&rarr;</span></button>
         <div class="eyebrow">Try an example</div>
         <div class="chips">
           <button type="button" class="chip" data-demo="0">Giza Square &rarr; City Stars</button>
@@ -124,6 +130,12 @@
       <div class="card" id="distCard"><div class="eyebrow">Districts</div><div id="districts"></div></div>
     </section>
 
+    <section id="pane-evidence" role="tabpanel" aria-labelledby="tab-evidence" class="pane" hidden>
+      <div class="ev-nav" role="tablist" aria-label="Evidence views" id="evNav"></div>
+      <div id="evBody" class="ev-body" role="tabpanel" aria-labelledby="evt-gap"></div>
+      <div id="evLive" class="sr" role="status" aria-live="polite"></div>
+    </section>
+
     <footer class="foot">Schedules: Digital Matatus-style GTFS for Greater Cairo. Map &copy; OpenStreetMap contributors &copy; CARTO.</footer>
   </div>
 </main>
@@ -131,5 +143,6 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.js"></script>
 <script src="router.js"></script>
 <script src="app.js"></script>
+<script src="analysis.js"></script>
 </body>
 </html>
