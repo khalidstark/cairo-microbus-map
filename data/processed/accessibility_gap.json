@@ -5,8 +5,8 @@
  "routes_unknown": 589,
  "pct_routes_with_any_accessible_flag": 1.6611295681063123,
  "microbus_routes_flagged_accessible": 3,
- "pop_within_400m_of_step_free_service_pct": 16.570613790218477,
- "pop_within_800m_of_step_free_service_pct": 34.230039080495935,
- "pop_within_800m_of_any_stop_pct": 73.29367360851587,
+ "pop_within_400m_of_step_free_service_pct": 17.549684381302345,
+ "pop_within_800m_of_step_free_service_pct": 36.79732704717903,
+ "pop_within_800m_of_any_stop_pct": 73.38944808925854,
  "note": "Step-free service = routes flagged wheelchair_accessible=1 in TfC GTFS plus all metro (flag asserted by the 2016 TfC metro feed, not verified: station lifts/ramps unknown). Stop-level, footway, kerb and crossing quality NOT assessable: OSM Cairo coverage too thin / fetch limits (see DATA_QUALITY.md)."
 }

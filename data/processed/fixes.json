@@ -27,8 +27,13 @@
   },
   {
    "fix": "metro_stations_from_osm",
-   "affected": 83,
-   "note": "Metro L1-L3 stops from OSM route relations 421705/421706/17625746; L3 relation ends at Cairo University (OSM mapping incomplete vs. full 34 stations)"
+   "affected": 89,
+   "note": "Metro L1-L3 stations from OSM route relations 421705 / 421706 / 17625746 (L3 to Cairo University) / 2063304 (L3 to Rod El-Farag Axis)"
+  },
+  {
+   "fix": "metro_headways_from_official_trip_counts",
+   "affected": 4,
+   "note": "Seconds per direction {'1': 280, '2': 228, '3': 594, '3B': 594} from trips/day {'1': 488, '2': 610, '3': 461} over {'1': 19.0, '2': 19.33, '3': 19.0} h; constant all day; L3 split evenly between its two services (assumption)"
   },
   {
    "fix": "tomtom_time_of_day_calibration",

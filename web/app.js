@@ -251,7 +251,7 @@ function applyToggle(t) {
 }
 function setToggleAvail(id, ok) {
   const t = TOGGLES.find(x => x.id === id); t.avail = ok; const row = $('#tg-' + id); if (!row) return;
-  row.removeAttribute('aria-disabled'); $('#sw-' + id).disabled = !ok; row.querySelector('small').textContent = id === 'desert' ? 'Population far from any stop (400 m walk)' : 'Straight lines from unserved clusters to the nearest hub: a heuristic, not designed routes';
+  row.removeAttribute('aria-disabled'); $('#sw-' + id).disabled = !ok; row.querySelector('small').textContent = id === 'desert' ? 'Population far from any mapped stop (straight-line distance)' : 'Straight lines from unserved clusters to the nearest hub: a heuristic, not designed routes';
 }
 function buildLegend() {
   const items = [['#F28C28', 'Orange microbus (14-seat)'], ['#E5B800', '8-seat microbus'], ['#8E5BD0', 'Coop minibus (29-seat)'], ['#1E7DC8', 'CTA bus'], ['#1AA99A', 'CTA minibus'], ['#D1456B', 'Mwasalat Misr bus']];
@@ -296,7 +296,7 @@ function buildDistricts() {
   if (!d || !d.length) { el.innerHTML = '<p class="pending">District coverage and transit-desert scores will appear here once the population analysis is added.</p>'; return; }
   const r = d.slice().sort((a, b) => (b.desert_score ?? 0) - (a.desert_score ?? 0));
   const fmt = n => n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'k' : n;
-  el.innerHTML = `<table class="dist"><thead><tr><th>District</th><th>Pop.</th><th class="sp">Within 400 / 800 m</th><th>Desert</th></tr></thead><tbody>${r.map(x => `<tr><td>${esc(x.name)}</td><td>${fmt(x.pop || 0)}</td><td class="sp"><div class="sparks"><i style="width:${x.pct_400m || 0}%;background:var(--accent)"></i><i style="width:${x.pct_800m || 0}%;background:var(--muted);opacity:.55"></i></div></td><td><b>${Math.round(x.desert_score ?? 0)}</b></td></tr>`).join('')}</tbody></table>`;
+  el.innerHTML = `<table class="dist"><thead><tr><th>District</th><th>Pop.</th><th class="sp" title="Straight-line distance to the nearest mapped stop">Within 400 / 800 m (straight line)</th><th>Desert</th></tr></thead><tbody>${r.map(x => `<tr><td>${esc(x.name)}</td><td>${fmt(x.pop || 0)}</td><td class="sp"><div class="sparks"><i style="width:${x.pct_400m || 0}%;background:var(--accent)"></i><i style="width:${x.pct_800m || 0}%;background:var(--muted);opacity:.55"></i></div></td><td><b>${Math.round(x.desert_score ?? 0)}</b></td></tr>`).join('')}</tbody></table>`;
 }
 function animateBars() { requestAnimationFrame(() => { $$('.bar i[data-w]').forEach(i => i.style.width = i.dataset.w + '%'); animateCounts(); }); }
 

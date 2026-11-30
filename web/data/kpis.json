@@ -12,13 +12,13 @@
   },
   {
    "label": "Where the survey reached",
-   "value": "51% / 77%",
+   "value": "51% / 78%",
    "sub": "within 400 m / 800 m, counting only the 61 districts with any mapped stop (20.1 M people)"
   },
   {
    "label": "Routes / stops",
-   "value": "605 / 2305",
-   "sub": "1096 directional patterns, 15,500 km of route-direction length"
+   "value": "605 / 2311",
+   "sub": "1098 directional patterns, 15,500 km of route-direction length"
   },
   {
    "label": "Reach in 45 min (08:00)",
@@ -30,9 +30,9 @@
   {
    "name": "Imbaba",
    "pop": 1407708,
-   "pct_400m": 45.0,
+   "pct_400m": 48.3,
    "pct_800m": 64.9,
-   "desert_score": 64.8,
+   "desert_score": 62.8,
    "surveyed": true,
    "pop_no_stop_800": 493446
   },
@@ -66,11 +66,11 @@
   {
    "name": "Auseem",
    "pop": 518898,
-   "pct_400m": 10.1,
-   "pct_800m": 24.7,
-   "desert_score": 94.3,
+   "pct_400m": 10.4,
+   "pct_800m": 26.1,
+   "desert_score": 94.0,
    "surveyed": true,
-   "pop_no_stop_800": 390595
+   "pop_no_stop_800": 383358
   },
   {
    "name": "Al Khanka",
@@ -113,7 +113,7 @@
    "pop": 769595,
    "pct_400m": 39.5,
    "pct_800m": 68.5,
-   "desert_score": 65.3,
+   "desert_score": 65.4,
    "surveyed": true,
    "pop_no_stop_800": 242314
   },
@@ -122,7 +122,7 @@
    "pop": 687175,
    "pct_400m": 33.8,
    "pct_800m": 74.3,
-   "desert_score": 72.5,
+   "desert_score": 72.8,
    "surveyed": true,
    "pop_no_stop_800": 176680
   },
@@ -131,7 +131,7 @@
    "pop": 597851,
    "pct_400m": 38.6,
    "pct_800m": 77.2,
-   "desert_score": 69.9,
+   "desert_score": 70.2,
    "surveyed": true,
    "pop_no_stop_800": 136130
   },
@@ -154,15 +154,6 @@
    "pop_no_stop_800": 116056
   },
   {
-   "name": "Waraq",
-   "pop": 747254,
-   "pct_400m": 51.6,
-   "pct_800m": 85.2,
-   "desert_score": 64.3,
-   "surveyed": true,
-   "pop_no_stop_800": 110825
-  },
-  {
    "name": "Saf",
    "pop": 105010,
    "pct_400m": 0.0,
@@ -170,6 +161,15 @@
    "desert_score": 100.0,
    "surveyed": false,
    "pop_no_stop_800": 105010
+  },
+  {
+   "name": "Waraq",
+   "pop": 747254,
+   "pct_400m": 51.8,
+   "pct_800m": 86.9,
+   "desert_score": 63.6,
+   "surveyed": true,
+   "pop_no_stop_800": 97651
   },
   {
    "name": "10 Ramadan 2",
@@ -185,7 +185,7 @@
    "pop": 540482,
    "pct_400m": 50.6,
    "pct_800m": 84.2,
-   "desert_score": 62.0,
+   "desert_score": 62.2,
    "surveyed": true,
    "pop_no_stop_800": 85233
   },
@@ -212,7 +212,7 @@
    "pop": 864456,
    "pct_400m": 40.7,
    "pct_800m": 92.3,
-   "desert_score": 61.3,
+   "desert_score": 61.5,
    "surveyed": true,
    "pop_no_stop_800": 66271
   },
@@ -221,7 +221,7 @@
    "pop": 525842,
    "pct_400m": 61.2,
    "pct_800m": 88.1,
-   "desert_score": 58.8,
+   "desert_score": 59.1,
    "surveyed": true,
    "pop_no_stop_800": 62427
   },
@@ -239,7 +239,7 @@
    "pop": 838970,
    "pct_400m": 56.6,
    "pct_800m": 94.4,
-   "desert_score": 52.9,
+   "desert_score": 53.3,
    "surveyed": true,
    "pop_no_stop_800": 46911
   },
@@ -284,7 +284,7 @@
    "pop": 96566,
    "pct_400m": 33.9,
    "pct_800m": 58.0,
-   "desert_score": 73.3,
+   "desert_score": 75.2,
    "surveyed": true,
    "pop_no_stop_800": 40524
   },
@@ -320,7 +320,7 @@
    "pop": 181245,
    "pct_400m": 52.4,
    "pct_800m": 79.5,
-   "desert_score": 58.1,
+   "desert_score": 58.5,
    "surveyed": true,
    "pop_no_stop_800": 37153
   },
@@ -383,7 +383,7 @@
    "pop": 120926,
    "pct_400m": 58.9,
    "pct_800m": 76.3,
-   "desert_score": 50.6,
+   "desert_score": 50.7,
    "surveyed": true,
    "pop_no_stop_800": 28681
   }
@@ -391,11 +391,11 @@
  "gaps": [
   {
    "district": "Auseem",
-   "anchor": "Al-Tawfikia",
-   "pop_unserved": 918057.1,
-   "dist_to_anchor_km": 8.8,
-   "est_daily_riders": 229500.0,
-   "est_vehicle_need": 1367
+   "anchor": "El-Dabaa Axis Metro Station (Rod El-Farag Axis)",
+   "pop_unserved": 898634.5,
+   "dist_to_anchor_km": 4.7,
+   "est_daily_riders": 224700.0,
+   "est_vehicle_need": 1338
   },
   {
    "district": "Qalyub",
@@ -478,6 +478,14 @@
    "est_vehicle_need": 49
   },
   {
+   "district": "Imbaba",
+   "anchor": "El-Dabaa Axis Metro Station (Rod El-Farag Axis)",
+   "pop_unserved": 32510.3,
+   "dist_to_anchor_km": 11.5,
+   "est_daily_riders": 8100.0,
+   "est_vehicle_need": 49
+  },
+  {
    "district": "Al Khanka",
    "anchor": "New El-Marg",
    "pop_unserved": 31539.4,
@@ -500,14 +508,6 @@
    "dist_to_anchor_km": 11.0,
    "est_daily_riders": 6600.0,
    "est_vehicle_need": 40
-  },
-  {
-   "district": "Basatin",
-   "anchor": "Tora El-Balad",
-   "pop_unserved": 24844.9,
-   "dist_to_anchor_km": 4.4,
-   "est_daily_riders": 6200.0,
-   "est_vehicle_need": 37
   }
  ]
 }

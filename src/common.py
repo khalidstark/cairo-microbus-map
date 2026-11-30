@@ -12,11 +12,12 @@ def fmt(sec):
 # OFFICIAL flat fares (Cairo governorate decision of 10 Mar 2026): CTA regular bus 13 EGP, mass-transit minibus 19 EGP.
 # OFFICIAL metro tiers (Ministry of Transport, in force from 27 Mar 2026): <=9 stations 10, <=16 12, <=23 15, <=39 20 EGP; one ticket covers line changes.
 # MODELLED (not a tariff): microbus / 8-seater / coop / Mwasalat Misr fare for the distance ridden,
-#   clamp(3.5 + 0.7 km, 8, 20.5) rounded to 0.5, floor and cap set from the official Giza line fares of 10 Mar 2026 (range 7-20.5 EGP); 7 matched TfC routes, mean abs. error 0.21 EGP (scripts/fare_check.py).
+#   clamp(4.5 + 0.6 km, 8, 20.5) rounded to 0.5. Line = least-squares fit to official 10 Mar 2026 line fares (Giza list and Cairo bands)
+#   matched to 6 surveyed TfC routes above the floor; floor and cap from the official range (scripts/fare_check.py, data/processed/fare_anchors.json).
 FLAT_FARE = {"CTA": 13.0, "CTA_M": 19.0}
-MICRO_MIN, MICRO_MAX = 8.0, 20.5
+MICRO_A, MICRO_B, MICRO_MIN, MICRO_MAX = 4.5, 0.6, 8.0, 20.5
 def microbus_fare(km):
-    return float(min(MICRO_MAX, max(MICRO_MIN, round((3.5 + 0.7 * km) * 2) / 2)))
+    return float(min(MICRO_MAX, max(MICRO_MIN, round((MICRO_A + MICRO_B * km) * 2) / 2)))
 def bus_fare(agency, km):
     return FLAT_FARE.get(agency) or microbus_fare(km)
 def metro_fare(n_stations):

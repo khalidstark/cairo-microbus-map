@@ -58,16 +58,18 @@ for lab, f in (("waits_halved", 0.5), ("zero_wait_perfect_connections", 0.0)):
 tm = (D.K3_total - D.K3_wait) / 60; bounds["zero_wait_and_car_at_slow_end"] = dict(car_faster_share=float((tm > D.car_hi / 60).mean()))
 bounds["zero_wait_and_car_plus5min_parking"] = dict(car_faster_share=float((tm > D.car_min + 5).mean()), median_gap_min=float((tm - D.car_min - 5).median()))
 # ---- price of fast access
-# Taxi: OFFICIAL Cairo white-taxi meter tariff of March 2026 (15 EGP flag-fall incl. the first km, 4 EGP per further km; Masrawy 3 Nov 2026).
+# Taxi: Cairo white-taxi meter tariff of March 2026 as reported by Masrawy on 3 Nov 2026 (15 EGP flag-fall incl. the first km, 4 EGP per further km).
+#   A report from the day of the decision (Shbabbek, 10 Mar 2026) gives 13.5 EGP + 3 EGP/km: the two disagree, so the second is a sensitivity.
 #   Waiting charges are left out, so this is a lower bound; the same article quotes ride-hailing apps at 74-110 EGP for a 7 km trip
 #   that costs 39 EGP on the meter (x1.9-2.8), reported below as the 'taxi_at_ridehail_quote' sensitivity (x2.05 = Uber / InDrive 80 EGP).
 # Tuk-tuk, motorcycle, private car: NO tariff or price list exists; ASSUMED as before (multiples of a 2019 ride-hail card scaled x2.6; 3 EGP/km).
 EG = 2.6; RIDEHAIL_OVER_METER = 80 / 39
 def taxi_meter(km): return 15.0 + 4.0 * max(0.0, km - 1.0)
-def alt_cost(r, taxi_mult=1.0):
+def taxi_meter_alt(km): return 13.5 + 3.0 * max(0.0, km - 1.0)  # the same March 2026 tariff as reported by Shbabbek on 10 Mar 2026 (plus 30 EGP per waiting hour, not charged here)
+def alt_cost(r, taxi_mult=1.0, meter=taxi_meter):
     km, mn = r.car_km, r.car_min
     legacy = max(EG * 12, EG * (7.25 + 2.70 * km + 0.40 * mn))
-    return {"car": 3.0 * km, "taxi": taxi_meter(km) * taxi_mult, "tuktuk": 0.55 * legacy, "motorcycle": 0.45 * legacy}[fast[r["mode"]]]
+    return {"car": 3.0 * km, "taxi": meter(km) * taxi_mult, "tuktuk": 0.55 * legacy, "motorcycle": 0.45 * legacy}[fast[r["mode"]]]
 F = D[D["mode"].isin(fast)].copy()
 F["alt_min"] = F.car_min * np.where(F["mode"] == "private_motorcycle", 0.85, 1.0); F["alt_cost"] = F.apply(alt_cost, axis=1)
 F["saved"] = F.tr_min - F.alt_min; F["extra"] = F.alt_cost - F.K3_fare; G = F[(F.saved > 0) & (F.extra > 0)].copy(); G["pfa"] = G.extra / G.saved
@@ -84,9 +86,11 @@ pfa = dict(n_fast_mode_trips=len(F), n_faster_and_costlier=len(G), share_alt_fas
            median_by_mode={m: float(G[G["mode"] == m].pfa.median()) for m in fast if (G["mode"] == m).any()}, n_by_mode={m: int((G["mode"] == m).sum()) for m in fast},
            share_price_below_rider_vot=float((G.pfa <= G.vot).mean()) if G.vot.notna().any() else None, ci95_median=None,
            sensitivity={"cost_x0.6": float((G.pfa * 0.6).median()), "cost_x1.4": float((G.pfa * 1.4).median())},
-           assumptions="Transit fare: official flat fares for CTA bus (13 EGP) and mass-transit minibus (19 EGP), official metro tiers, MODELLED microbus fare. Taxi: OFFICIAL Cairo white-taxi meter tariff of March 2026 (15 EGP incl. first km + 4 EGP/km), waiting charges excluded (lower bound). ASSUMED, no tariff exists: tuk-tuk 0.55x and motorcycle 0.45x a 2019 ride-hail card scaled x2.6; private car 3 EGP/km running cost; motorcycle time 0.85x car. Alternative time = TomTom-modelled car time. Value of time = 50% of rider hourly income from the band midpoint.")
+           assumptions="Transit fare: official flat fares for CTA bus (13 EGP) and mass-transit minibus (19 EGP), official metro tiers, MODELLED microbus fare. Taxi: Cairo white-taxi meter tariff of March 2026 as reported by Masrawy on 3 Nov 2026 (15 EGP incl. first km + 4 EGP/km), waiting charges excluded (lower bound); another report of the same tariff gives 13.5 + 3 EGP/km (sensitivity). ASSUMED, no tariff exists: tuk-tuk 0.55x and motorcycle 0.45x a 2019 ride-hail card scaled x2.6; private car 3 EGP/km running cost; motorcycle time 0.85x car. Alternative time = TomTom-modelled car time. Value of time = 50% of rider hourly income from the band midpoint.")
 F2 = F.copy(); F2["alt_cost"] = F2.apply(lambda r: alt_cost(r, RIDEHAIL_OVER_METER), axis=1); F2["extra"] = F2.alt_cost - F2.K3_fare; G2 = F2[(F2.saved > 0) & (F2.extra > 0)]
 pfa["sensitivity"]["taxi_at_ridehail_quote"] = dict(median_all=float((G2.extra / G2.saved).median()), median_taxi=float((G2.extra / G2.saved)[G2["mode"] == "taxi"].median()))
+F3 = F.copy(); F3["alt_cost"] = F3.apply(lambda r: alt_cost(r, 1.0, taxi_meter_alt), axis=1); F3["extra"] = F3.alt_cost - F3.K3_fare; G3 = F3[(F3.saved > 0) & (F3.extra > 0)]
+pfa["sensitivity"]["taxi_tariff_other_report"] = dict(median_all=float((G3.extra / G3.saved).median()), median_taxi=float((G3.extra / G3.saved)[G3["mode"] == "taxi"].median()))
 bs = [G.iloc[rng.integers(0, len(G), len(G))].pfa.median() for _ in range(400)]; pfa["ci95_median"] = [float(np.percentile(bs, 2.5)), float(np.percentile(bs, 97.5))]
 # ---- by distance band, by observed mode group, by hour
 T["band"] = pd.cut(T.euclid_km, [0, 3, 6, 10, 20, 60], labels=["<3", "3-6", "6-10", "10-20", ">20"])

@@ -1,0 +1,169 @@
+{
+ "model": "clamp(4.5 + 0.6 km, 8.0, 20.5) rounded to 0.5 EGP, applied to the distance ridden",
+ "least_squares_fit": {
+  "intercept": 4.46,
+  "per_km": 0.61,
+  "n": 6,
+  "note": "src/common.py uses these values rounded to 4.5 and 0.6"
+ },
+ "n": 9,
+ "mean_abs_error_egp": 0.78,
+ "max_abs_error_egp": 2.5,
+ "official_range_egp": [
+  7.0,
+  20.5
+ ],
+ "anchors": [
+  {
+   "line": "Giza Square - end of Haram",
+   "official_egp": 9.5,
+   "official_low": 9.5,
+   "official_high": 9.5,
+   "tfc_route": "COOP_GZ006",
+   "km": 7.55,
+   "model_egp": 9.0,
+   "error": -0.5,
+   "outside_official_by": 0.5,
+   "source": "Giza governorate tariff in force from 10 Mar 2026, Youm7 10 Mar 2026, https://www.youm7.com/7335065"
+  },
+  {
+   "line": "Giza Square - end of Haram",
+   "official_egp": 9.5,
+   "official_low": 9.5,
+   "official_high": 9.5,
+   "tfc_route": "COOP_GZ019",
+   "km": 9.2,
+   "model_egp": 10.0,
+   "error": 0.5,
+   "outside_official_by": 0.5,
+   "source": "Giza governorate tariff in force from 10 Mar 2026, Youm7 10 Mar 2026, https://www.youm7.com/7335065"
+  },
+  {
+   "line": "Giza Square - Omraneyya / Saft El Laban",
+   "official_egp": 8.0,
+   "official_low": 8.0,
+   "official_high": 8.0,
+   "tfc_route": "P_O_14_GZ061",
+   "km": 2.64,
+   "model_egp": 8.0,
+   "error": 0.0,
+   "outside_official_by": 0.0,
+   "source": "Giza governorate tariff in force from 10 Mar 2026, Youm7 10 Mar 2026, https://www.youm7.com/7335065"
+  },
+  {
+   "line": "Imbaba - Tahrir Square",
+   "official_egp": 8.0,
+   "official_low": 8.0,
+   "official_high": 8.0,
+   "tfc_route": "P_O_14_IG017",
+   "km": 4.21,
+   "model_egp": 8.0,
+   "error": 0.0,
+   "outside_official_by": 0.0,
+   "source": "Giza governorate tariff in force from 10 Mar 2026, Youm7 10 Mar 2026, https://www.youm7.com/7335065"
+  },
+  {
+   "line": "Bulaq Al Dakrur - Nahia",
+   "official_egp": 8.0,
+   "official_low": 8.0,
+   "official_high": 8.0,
+   "tfc_route": "P_O_14_GZ026",
+   "km": 6.68,
+   "model_egp": 8.5,
+   "error": 0.5,
+   "outside_official_by": 0.5,
+   "source": "Giza governorate tariff in force from 10 Mar 2026, Youm7 10 Mar 2026, https://www.youm7.com/7335065"
+  },
+  {
+   "line": "Marioteya station (Haram) - Maadi",
+   "official_egp": 16.0,
+   "official_low": 16.0,
+   "official_high": 16.0,
+   "tfc_route": "P_O_14_IG034",
+   "km": 16.79,
+   "model_egp": 14.5,
+   "error": -1.5,
+   "outside_official_by": 1.5,
+   "source": "Giza governorate tariff in force from 10 Mar 2026, Youm7 10 Mar 2026, https://www.youm7.com/7335065"
+  },
+  {
+   "line": "Marioteya station (Haram) - Maadi",
+   "official_egp": 16.0,
+   "official_low": 16.0,
+   "official_high": 16.0,
+   "tfc_route": "P_O_14_IG035",
+   "km": 17.56,
+   "model_egp": 15.0,
+   "error": -1.0,
+   "outside_official_by": 1.0,
+   "source": "Giza governorate tariff in force from 10 Mar 2026, Youm7 10 Mar 2026, https://www.youm7.com/7335065"
+  },
+  {
+   "line": "Abdel Moneim Riad - Faisal (long connecting line, 11-13 EGP)",
+   "official_egp": 12.0,
+   "official_low": 11.0,
+   "official_high": 13.0,
+   "tfc_route": "P_O_14_IG015",
+   "km": 11.72,
+   "model_egp": 11.5,
+   "error": -0.5,
+   "outside_official_by": 0.0,
+   "source": "Cairo governorate tariff in force from 10 Mar 2026 (bands by line type), Shbabbek 10 Mar 2026, https://shbabbek.com/show/267583"
+  },
+  {
+   "line": "10th District - Ramses (long connecting line, 11-13 EGP)",
+   "official_egp": 12.0,
+   "official_low": 11.0,
+   "official_high": 13.0,
+   "tfc_route": "P_O_14_CA054",
+   "km": 16.32,
+   "model_egp": 14.5,
+   "error": 2.5,
+   "outside_official_by": 1.5,
+   "source": "Cairo governorate tariff in force from 10 Mar 2026 (bands by line type), Shbabbek 10 Mar 2026, https://shbabbek.com/show/267583"
+  }
+ ],
+ "official_lines_not_matched": [
+  {
+   "line": "Cairo University metro - Faisal, and Moneeb - Imbaba (Giza)",
+   "official_egp": 10.5
+  },
+  {
+   "line": "Warraq - Kit Kat (Giza)",
+   "official_egp": 7.0
+  },
+  {
+   "line": "to Abboud (Giza)",
+   "official_egp": 10.5
+  },
+  {
+   "line": "Haram ring road (Giza)",
+   "official_egp": 11.0
+  },
+  {
+   "line": "Giza Square - Tagamoa, New Cairo (Giza)",
+   "official_egp": 20.5
+  },
+  {
+   "line": "Giza Square - 6th of October (Giza)",
+   "official_egp": 19.0
+  },
+  {
+   "line": "Cairo short lines inside a district, e.g. Sayeda Aisha, Zawya Al Hamra, Shubra, Mazallat, Maadi (7 to 8 EGP)",
+   "official_egp": 8.0
+  },
+  {
+   "line": "Cairo medium lines, e.g. Matareya - Attaba, Ain Shams - Roxy",
+   "official_egp": "8.5 or 9"
+  },
+  {
+   "line": "Cairo, Dawaran Shubra - Haram",
+   "official_egp": "11 to 13"
+  },
+  {
+   "line": "Downtown - 6th of October (Cairo)",
+   "official_egp": "17 to 20"
+  }
+ ],
+ "caveat": "The tariff is set per line. What a rider pays for part of a line (stage fares) is not published; charging by distance ridden with an 8 EGP floor is our assumption. Seven routes is a small sample and the fit is in-sample."
+}

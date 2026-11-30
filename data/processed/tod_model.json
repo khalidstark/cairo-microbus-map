@@ -215,35 +215,5 @@
  },
  "n_corridors": 44,
  "n_calls": 792,
- "method": "TomTom Routing historic-traffic travel time, Sunday 2026-12-06, 44 corridors x 18 hours (first/mid/last stop)",
- "independent_check_live_flow": {
-  "source": "cairo-traffic sibling project: TomTom Flow Segment Data logged on Nov 28 2026 (Saturday), 3 Nile-bridge corridors, 12:07-14:59 local",
-  "by_hour": [
-   {
-    "hr_local": 12,
-    "n": 90,
-    "mean_mult": 1.066,
-    "median_mult": 1.0
-   },
-   {
-    "hr_local": 13,
-    "n": 63,
-    "mean_mult": 1.208,
-    "median_mult": 1.0
-   },
-   {
-    "hr_local": 14,
-    "n": 90,
-    "mean_mult": 1.474,
-    "median_mult": 1.0
-   }
-  ],
-  "overall_median_mult": 1.0,
-  "our_profile_hours_12_14": [
-   1.103,
-   1.087,
-   1.094
-  ],
-  "note": "Different road class (bridges / approaches), different day (Saturday vs Sunday), n=243 observations from one afternoon: a consistency check only, not a validation."
- }
+ "method": "TomTom Routing historic-traffic travel time, Sunday 2026-12-06, 44 corridors x 18 hours (first/mid/last stop)"
 }

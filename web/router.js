@@ -3,8 +3,8 @@
   const WALK_MS = 1.25, DETOUR = 1.3, MAX_ACCESS = 800, MAX_XFER = 400, MAX_WAIT = 1800, K = 4;
   // Fares: twin of src/common.py (sources in docs/DATA_SOURCES.md). CTA bus and mass-transit minibus: official flat fares (10 Mar 2026).
   // Metro: official tiers (27 Mar 2026), one ticket across line changes. Microbus and the rest: MODELLED for the distance ridden.
-  const FLAT_FARE = { CTA: 13, CTA_M: 19 }, MICRO_MIN = 8, MICRO_MAX = 20.5;
-  const microbusFare = km => Math.min(MICRO_MAX, Math.max(MICRO_MIN, Math.round((3.5 + 0.7 * km) * 2) / 2));
+  const FLAT_FARE = { CTA: 13, CTA_M: 19 }, MICRO_A = 4.5, MICRO_B = 0.6, MICRO_MIN = 8, MICRO_MAX = 20.5;
+  const microbusFare = km => Math.min(MICRO_MAX, Math.max(MICRO_MIN, Math.round((MICRO_A + MICRO_B * km) * 2) / 2));
   const busFare = (agency, km) => FLAT_FARE[agency] || microbusFare(km);
   const metroFare = n => n <= 9 ? 10 : n <= 16 ? 12 : n <= 23 ? 15 : 20;
   const priceLegs = (legs, pats) => {

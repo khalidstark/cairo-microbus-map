@@ -133,7 +133,7 @@ const BOUNDS = [
   ['zero_wait_and_car_at_slow_end', 'Zero waiting, car at slow end of range', 'zero_wait_and_car_at_slow_end'],
   ['zero_wait_zero_transfer_walk_car_slow_end', 'Best case: zero wait, zero transfer walk, car slow', 'zero_wait_zero_transfer_walk_car_slow_end']
 ];
-const SENS = [['K1', '1 nearest stop'], ['K3', '3 nearest (base)'], ['K5', '5 nearest'], ['R800', 'All stops within 800 m street'], ['SL800', 'All within 800 m straight-line']];
+const SENS = [['K1', '1 nearest stop'], ['K3', '3 nearest (base)'], ['K5', '5 nearest'], ['R800', 'All stops within 800 m street'], ['SL800', 'Planner rule: walk up to 800 m, straight line x 1.3']];
 const COMP = [['acc', 'Walk to first stop', '--ev-teal'], ['wait', 'Waiting at stops', '--accent'], ['iv', 'In vehicle', '--ev-iv'], ['xfer_walk', 'Walking between transfers', '--ev-teal2'], ['egr', 'Walk to destination', '--ev-teal3']];
 
 async function showGap(tok) {
@@ -142,7 +142,7 @@ async function showGap(tok) {
   if (!sum && !dist) { body().innerHTML = unavailable('Transit vs car gap', ['gap_summary.json', 'gap_districts.geojson']); return; }
   const H = sum && sum.headline, CI = (sum && sum.headline_ci) || {};
   let html = `<div class="ev-view"><h2 class="ev-h">Transit vs car gap</h2>`;
-  if (H) html += `<p class="ev-lede">For <strong>${num(H.n_trips)} surveyed trips</strong> we compared door-to-door transit with driving the same trip. The car wins almost everywhere, and the gap survives optimistic assumptions.</p>
+  if (H) html += `<p class="ev-lede">For <strong>${num(H.n_trips)} surveyed trips</strong> we compared door-to-door transit with driving the same trip. The car wins almost everywhere, and the gap survives optimistic assumptions.</p><p class="ev-note">Walking here follows the street network to any of the 3 nearest stops within 1,500 m. The Plan tab uses a simpler rule (walk up to 800 m, measured as straight line &times; 1.3), and the coverage figures use plain straight-line distance. Transit times are modelled from the 2018-19 survey, car times from TomTom; neither is observed.</p>
     <div class="ev-kpis" role="group" aria-label="Headline results">
       ${kpi(pct(H.car_faster_share, 1), 'Car is faster', 'of routable trips', ciTxt(CI.car_faster_share, v => pct(v, 1)), 'hero')}
       ${kpi(Math.round(H.median_gap_min) + '<small>min</small>', 'Slower by transit', 'median, ' + H.median_ratio.toFixed(1) + '× the car time', ciTxt(CI.median_gap_min, v => v.toFixed(1)))}
@@ -190,7 +190,7 @@ async function showGap(tok) {
       <div class="ev-big"><b>${P.median_egp_per_min_saved.toFixed(2)}</b><span>EGP per minute saved${P.ci95_median ? ' (95% CI ' + P.ci95_median[0].toFixed(2) + ' to ' + P.ci95_median[1].toFixed(2) + ')' : ''}</span></div>
       <div class="ev-sub">Among ${num(P.n_fast_mode_trips)} trips made by a faster mode, the typical rider saves <strong>${Math.round(P.median_minutes_saved)} min</strong> and pays <strong>${Math.round(P.median_extra_egp)} EGP</strong> more than transit. By mode:</div>
       ${hbars(rows)}
-      ${P.sensitivity ? `<p class="ev-note">If costs are 40% lower the median is ${P.sensitivity['cost_x0.6'].toFixed(2)} EGP/min; if 40% higher, ${P.sensitivity['cost_x1.4'].toFixed(2)}.</p>` : ''}</div>`;
+      ${P.sensitivity ? `<p class="ev-note">Cost inputs: taxi = the Cairo white-taxi meter tariff of March 2026 (15 EGP + 4 EGP/km, waiting excluded); tuk-tuk, motorcycle and car running costs are <strong>assumed</strong> (no tariff exists); microbus fares are estimated. If costs are 40% lower the median is ${P.sensitivity['cost_x0.6'].toFixed(2)} EGP/min; if 40% higher, ${P.sensitivity['cost_x1.4'].toFixed(2)}.${P.sensitivity.taxi_at_ridehail_quote ? ` With taxis at ride-hailing app prices (about twice the meter) the taxi figure is ${P.sensitivity.taxi_at_ridehail_quote.median_taxi.toFixed(2)}.` : ''}</p>` : ''}</div>`;
   }
   if (sum && sum.caveats) html += `<div class="card ev-card warn"><div class="ev-card-h"><h3>Read with care</h3></div><p class="ev-sub" style="margin:0;color:var(--text)">${esc(sum.caveats)}</p>${sum.car_model ? `<p class="ev-note">Car-time model: cross-validated error ${sum.car_model.cv_mape_pct.toFixed(0)}% (R&sup2; ${sum.car_model.cv_r2_log.toFixed(2)} on logs), 90% intervals about ±${sum.car_model.conformal90_halfwidth_pct.toFixed(0)}%.</p>` : ''}</div>`;
   html += '</div>';

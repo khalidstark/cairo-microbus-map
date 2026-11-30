@@ -1,17 +1,17 @@
 {
- "stops": 2305,
- "stop_clusters_150m": 1202,
+ "stops": 2311,
+ "stop_clusters_150m": 1205,
  "routes": 605,
- "patterns": 1096,
+ "patterns": 1098,
  "route_graph_components": 1,
  "largest_component_routes": 605,
  "isolated_routes": 0,
- "route_graph_density": 0.1774122927042855,
- "mean_transfer_options_per_route": 107.15702479338843,
+ "route_graph_density": 0.17746155109189427,
+ "mean_transfer_options_per_route": 107.18677685950414,
  "pattern_pairs_with_jaccard>=0.7_different_route": 326,
  "patterns_in_such_pairs": 400,
  "share_patterns_in_duplicate_pairs": 0.3669724770642202,
- "mean_share_of_stops_on_trunks(>=4 routes)": 0.9412466226355299,
+ "mean_share_of_stops_on_trunks(>=4 routes)": 0.9405999200379275,
  "top_hubs": [
   {
    "cluster": 70,
@@ -91,18 +91,18 @@
    "lon": 31.250337000000002
   },
   {
-   "cluster": 1018,
-   "n_routes": 67,
-   "name": "Coptic Hospital",
-   "lat": 30.063486,
-   "lon": 31.252033
-  },
-  {
    "cluster": 461,
    "n_routes": 67,
    "name": "Al Mohandes Insurance - Ramses",
    "lat": 30.0665275,
    "lon": 31.259846000000003
+  },
+  {
+   "cluster": 1018,
+   "n_routes": 67,
+   "name": "Coptic Hospital",
+   "lat": 30.063486,
+   "lon": 31.252033
   },
   {
    "cluster": 958,
