@@ -1,0 +1,48 @@
+{
+ "total_pop": 21310932.00700461,
+ "point_400": 0.4813435767682703,
+ "district_bootstrap_ci95_400": [
+  0.4127107164808242,
+  0.5524479895965692
+ ],
+ "jitter30_range_400": [
+  0.48394615085720327,
+  0.4982264600123324
+ ],
+ "jitter60_range_400": [
+  0.49394806150490395,
+  0.5122968493452055
+ ],
+ "capmas_weighted_400": 0.5469538868944174,
+ "worldpop_same_hexes_400": 0.5762644091016891,
+ "unit_disagreement_band95_400": [
+  0.5332144265441823,
+  0.6218898522436509
+ ],
+ "point_800": 0.7329367360851587,
+ "district_bootstrap_ci95_800": [
+  0.6542966738438116,
+  0.8140864523043672
+ ],
+ "jitter30_range_800": [
+  0.7336753053587992,
+  0.7379699155724513
+ ],
+ "jitter60_range_800": [
+  0.735568603464173,
+  0.7421038419985665
+ ],
+ "capmas_weighted_800": 0.8515564013526311,
+ "worldpop_same_hexes_800": 0.8663229958876614,
+ "unit_disagreement_band95_800": [
+  0.8393671384230535,
+  0.8898753621173845
+ ],
+ "hex_log_ratio_cap_over_wp": {
+  "median_offset": -0.05504688111047511,
+  "mad": 0.5576210353003757,
+  "n_hex": 1300,
+  "corr": 0.8291031710349656
+ },
+ "note": "Band = union of what we could vary: population-unit disagreement (MC over hexagon-level WorldPop/CAPMAS log-ratios), district bootstrap, stop position error. It does NOT include missing stops (2019 survey incompleteness), which is a one-sided bias: true coverage is likely higher than shown."
+}

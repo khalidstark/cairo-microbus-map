@@ -12,9 +12,10 @@ if "district" not in P:
     adm = gpd.read_file("data/raw/adm/egy_adm2.geojson")[["shapeName", "geometry"]].dissolve("shapeName", as_index=False)
     g = gpd.GeoDataFrame(P, geometry=gpd.points_from_xy(P.lon, P.lat), crs=4326)
     P["district"] = gpd.sjoin(g, adm, how="left", predicate="within").shapeName.groupby(level=0).first().reindex(P.index).values
-Dg = pd.read_parquet("data/processed/gap/gap_trips_base.parquet").groupby("odist").agg(n=("gap_min", "size"), gap=("gap_min", "median"), unr=("gap_min", lambda s: s.isna().mean()))
+Dg = pd.read_parquet("data/processed/gap/gap_analysis_base.parquet").groupby("odist").agg(n=("gap_min", "size"), gap=("gap_min", "median"), unr=("gap_min", lambda s: s.isna().mean()))
 Dg = Dg[Dg.n >= 25]; med = Dg.gap.median()
 w_gap = P.district.map(lambda d: float(np.clip((Dg.gap.get(d, med) + 40 * Dg.unr.get(d, Dg.unr.mean())) / (med + 40 * Dg.unr.mean()), 0.5, 2.0)))
+w_gap = w_gap.fillna(1.0)
 kx = 111.32 * np.cos(np.radians(30.05)) * 1000; ky = 110.57 * 1000; xy = np.c_[P.lon * kx, P.lat * ky]; pop = P["pop"].values
 U = np.nonzero((P.n_stops_400 == 0) & (P["pop"] >= 50))[0]; cand = U[pop[U] >= 400]; tU = cKDTree(xy[U]); cover = tU.query_ball_point(xy[cand], 400)
 nj, nu = len(cand), len(U); rows = np.concatenate([np.full(len(c), j) for j, c in enumerate(cover)]); cols = np.concatenate([np.array(c, dtype=int) for c in cover])
