@@ -27,3 +27,15 @@ Raw files live in `data/raw/` (git-ignored, about 370 MB). Re-create with the sc
 * **OSM footpaths, crossings, kerbs, wheelchair tags, POIs (jobs proxy)**: queries are defined in `scripts/fetch_osm.py` but Overpass returned HTTP 429/504 repeatedly for these heavy queries in this session. Therefore the accessibility analysis uses the TfC `wheelchair_accessible` trip flags only, and the demand side has no jobs data (population only).
 * **WhereIsMyTransport, Mapillary, other open Cairo transit datasets**: none verified to be openly downloadable; not used. Egyptian "Not Without My Bike" could not be identified.
 * Real vehicle counts, boardings, GPS traces: none exist in open form for Cairo.
+
+
+## Added in the second pass
+| # | Dataset | Source | Licence | Use |
+|---|---|---|---|---|
+| 12 | TfC OD survey 2021-24, 22,220 trip lines (read-only from `cairo-microbus-feeder`) | https://data.transportforcairo.com/geoserver/ows (`geonode:trip_lines`) | CC BY-NC 4.0 | Transit-vs-car gap (13,311 trips in box; 4,500 routed). Derived per-trip table committed with rounded values; commercial reuse needs a TfC licence |
+| 13 | TfC population/employment H3-8 hexagons (CAPMAS 2018, 1,525 hexagons) | same WFS | CC BY-NC 4.0 | Spatial scan regions, population-source sensitivity |
+| 14 | TomTom Routing hourly (792 calls), free-flow (44), trip car times (520); Flow Segment Data zoom 14 (127) | api.tomtom.com, key from local .env (never stored), cached in `data/raw/tomtom2`, `tomtom_flow` | TomTom developer terms | Time-of-day model, car times, OSM join |
+| 15 | OSM pedestrian graph (1.9 M edges) from the sibling last-mile project, read-only | Geofabrik | ODbL | Street-level access walking |
+| 16 | OSM `highway=steps` (2,915 ways), kerb/elevator points (27) from the Cairo extract via pyogrio | Geofabrik | ODbL | Step-free evidence (too sparse for stop-level analysis) |
+| 17 | Shared functional population units (VTG-Pop, 7,276 units, CAPMAS-2018 controlled) and hourly presence | `/Users/khalid/projects/_shared_data/population` (READY 2026-11-30 02:03) | CC BY-NC derived | Coverage / desert / scan / siting comparison vs WorldPop |
+| 18 | Sibling cairo-traffic Flow log (Nov 28, 3 bridges) | `cairo-traffic/data/tomtom_log.csv` | TomTom terms | Consistency check only |

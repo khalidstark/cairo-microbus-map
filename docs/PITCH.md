@@ -23,6 +23,15 @@ Greater Cairo (about 21 M people inside our study box) moves mostly on informal 
 * Peak vs off-peak: the same trip gets about 14% slower between midday and 17:30 once TomTom's profile is applied.
 * Proposed feeder corridors (`web/data/gaps.geojson`): 15 clusters of 66k-920k unserved residents joined to the nearest hub or metro station.
 
+## New evidence (second pass, docs/GAP_ANALYSIS.md, TIME_OF_DAY.md, METHOD.md 7)
+* **The stronger pitch is the gap, not the map.** On 4,500 real TfC OD trips (2021-24) routed with our RAPTOR and street-network walking and compared with TomTom car times: 15% of trips have no transit path; where one exists the car is faster for 99.9%, median 35 minutes slower (2.8x), 83% need a transfer, 52% two or more. Even with zero waiting the car wins 99% (91% if car is at the slow end of its interval). Kigali's motorcycle-vs-bus study found 93-96%; Cairo's mapped network is less competitive and the transfers come from route structure (3 candidate stops cut transfers only 91% to 83%, vs 79% to 43% in Kigali).
+* **Price of fast access**: 0.65 EGP per minute saved (CI 0.61-0.72); taxi 2.4, tuk-tuk 0.8, motorcycle 0.7.
+* Time of day: TomTom puts the congestion peak at 17-18 h (x1.24 vs night), not 08 h; the 2019 TfC time profile is uncorrelated with it. Hourly model validated at 4.4% MAPE on held-out corridors (TomTom vs TomTom, not bus times).
+* Deserts are statistically real: 8 of 12 hexagon-scan clusters are significant under a permutation null (Qanatir Al-Khayriyya, Al Tibbin, Al Khanka, 6 October, Giza west, Khsos). Headline coverage 48% has a 95% band of 41-55% and is biased low (missing stops).
+* Disruption: the metro is the single point of failure for step-free riders (line 1 or 2 down: -35% to -40% of 45-minute reach vs -14% for everyone); a blocked top bus corridor costs the network under 2.5%: the microbus network is redundant.
+* Shared functional population units leave the conclusions unchanged (48.1% within 400 m both ways, district ranks rho 0.97).
+* Not supported: demand for an app, mode-switch, real microbus times (no GPS), heat results (product not available).
+
 ## Business model (docs/BUSINESS_MODEL.md, reviewed critically)
 Not a venture business on its own. Credible path: **donor/government-funded open data + B2G planning tool** (transit-desert and rationalisation reports for governorates, TfC, CTA), second leg an **API/refresh retainer** for navigation and ride-hailing apps, with fare-payment and ads as options. Comparables: Moovit (~$900M exit, scale + data), Swvl (large SPAC valuation, $1.3M profit FY2025), Digital Matatus / Trufi (grant funded). SOM about $0.1-0.5M/yr (assumption). Kill risks: no institutional owner for updates, unclear rights to the 2019 data (and the 2016 metro feed is non-commercial), Google/Moovit ingesting it free, driver hostility.
 

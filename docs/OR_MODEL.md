@@ -49,3 +49,9 @@ The MILP is 10-17% better than the greedy baseline at equal service constraints.
 ## 4. What I did not do
 * Exact multicriteria (Pareto label-setting) routing; transfer-penalty tuning; network design that adds *new routes* (only new *stops* are optimised; the proposed feeder lines in `web/data/gaps.geojson` are a clustering heuristic: DBSCAN on desert cells, joined by a straight line to the nearest hub or metro station).
 * ML for demand: tried and rejected, see docs/METHOD.md (negative result).
+
+
+## Extension: gap-weighted stop siting (`src/or_gap_weighted.py`)
+Same max-coverage MILP (HiGHS, 400 m cover, candidates = cells with >= 400 residents and no stop within 400 m) solved with two objectives: (A) residents covered; (B) residents x gap weight, weight = clip((district median transit-minus-car gap + 40 x share without any transit path) / city value, 0.5, 2.0), districts with < 25 survey trips get 1. Each solution is scored on both objectives (price of targeting).
+WorldPop grid, p = 150 new stops: A covers 2.21 M; B covers 2.14 M (-2.9% plain coverage) and gains +2.1% on the weighted objective; 131 of 150 sites are shared. p = 50: -8.5% / +5.9%; p = 400: -1.3% / +1.1%. On the shared functional units (p = 150): -0.66% / +0.91%, 124 of 150 shared. Reading: siting priorities are robust to the gap weight; targeting the worst-served districts costs little coverage but also gains little, because the same peripheral cells dominate both objectives. The gap itself is mostly routing/headway-driven, not stop-count-driven (candidate-stop sensitivity in GAP_ANALYSIS.md), so adding stops is necessary but far from sufficient.
+Disruption (METHOD.md 7.2) is evaluated, not optimised: a resilience-weighted siting model is the natural next step.

@@ -25,3 +25,12 @@
 7. Stop IDs are random word triples (e.g. `averts.hockey.woof`) with no stable identity across surveys.
 8. Population (WorldPop 2020, 100 m, constrained by modelling) is an estimate; 21.3 M inside the box is plausible for Greater Cairo but district totals are uncertain.
 9. TomTom `departAt` values are historical-traffic *predictions* for a future Sunday, not observed speeds, and describe cars on roads, not microbuses.
+
+
+## Second-pass quality notes
+* Headway: still ONE per route all day (TfC); the hourly network changes run times only. Time-of-day validation is TomTom-vs-TomTom on held-out corridors (4.4% MAPE), not bus data.
+* Transit times in the gap analysis are modelled; car times for 4,500 trips come from a 520-call TomTom sample plus a log-log model (CV MAPE 17.7%).
+* Gap routing bug found and fixed (a stop shared by origin and destination candidate sets masked real rides; journey back-tracking lost access legs): results were rerun and are monotone in the number of candidate stops.
+* TomTom-OSM join: 60 hand labels by the analysing agent, not a field survey.
+* Step-free: 10 routes flagged accessible (+3 flagged not accessible); OSM has 2,915 steps ways and 27 kerb/elevator points: stop-level step-free quality is not assessable.
+* Population units: unit-level accuracy unmeasured (see the shared README); WorldPop 2020 vs CAPMAS 2018 disagree per hexagon (rho 0.83).

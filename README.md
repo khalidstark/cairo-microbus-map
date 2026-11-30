@@ -12,7 +12,8 @@ Digital-Matatus-style map and multimodal journey planner for Greater Cairo's inf
 | `src/` | Feed build, router (`router.py`), analysis, OR models |
 | `scripts/` | Data fetchers (OSM, TomTom, R5 cross-check) |
 | `tests/` | Python/JS router parity test |
-| `docs/` | PITCH, METHOD, OR_MODEL, BUSINESS_MODEL, DATA_SOURCES, DATA_QUALITY, REFERENCES |
+| `web/analysis.js` | Evidence tab: transit-vs-car gap, time of day, disruption, scan significance, population units, heat (pending) |
+| `docs/` | GAP_ANALYSIS, TIME_OF_DAY, PITCH, METHOD, OR_MODEL, BUSINESS_MODEL, DATA_SOURCES, DATA_QUALITY, REFERENCES |
 
 Reproduce: `python3 -m venv .venv && .venv/bin/pip install pandas numpy geopandas shapely pyproj pyarrow requests gtfs-kit scikit-learn scipy matplotlib networkx rasterio` then see the pipeline order in `docs/METHOD.md`. Raw data (370 MB) is not committed; the TomTom key is read from a local `.env` and never stored.
 

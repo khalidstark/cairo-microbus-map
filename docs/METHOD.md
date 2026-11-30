@@ -47,3 +47,15 @@ Results and the numbers behind them are in `data/processed/disruption.json` (tab
 
 ### 7.3 Uncertainty on the headline coverage
 `src/coverage_uncertainty.py`: (1) population-unit disagreement: WorldPop vs CAPMAS-2018 hexagons correlate 0.83 per hexagon (median |log ratio| 0.56); resampling these log-ratios (distribution-free) shifts coverage inside the hexagon footprint from 57.6% to 54.7% within 400 m (WorldPop vs CAPMAS) with a 53-62% band, 87% to 85% within 800 m; (2) district cluster bootstrap on the whole study box: **48.1% within 400 m, 95% band 41-55%; 73.3% within 800 m, band 65-81%**; (3) stop-position error (30 and 60 m random jitter): +0.5 to +1.4 points. The bands do not include missing stops in the 2019 survey, which can only push true coverage up.
+
+### 7.4 Functional population units instead of WorldPop (READY product, 7,276 units)
+`src/popunits_compare.py`: each unit is represented by 12 sampled points sharing its population (RES_050 trick), distance to the nearest stop as before. Unit population totals 18.8 M (built-up land only; CAPMAS-2018 controlled) vs WorldPop 21.3 M in the box.
+| | WorldPop grid | Functional units |
+|---|---|---|
+| within 400 m of a stop | 48.1% | 48.1% |
+| within 800 m | 73.3% | 75.2% |
+| residents with no stop within 800 m | 5.69 M | 4.66 M |
+Coverage conclusions are unchanged (units exclude empty desert fringe, hence fewer unserved people). District desert scores rank-correlate 0.97 (66 districts); 9 of the 10 worst districts coincide; ranking by *people* without a stop moves more (7 of 10 shared): Imbaba falls from 0.49 M to 0.33 M unserved, Zemam Out, Ashmun and Shibin al-Qanatir enter the top six. Presence-weighted coverage by period (night/AM/midday/PM/evening) varies only 48.3-49.0% (400 m): residents' daytime presence moves too little relative to the stop network for hourly demand to change the coverage story. The spatial scan on units finds 10 of 12 clusters significant (permutation null) vs 8 of 12 on the hexagons. Per-unit 90% intervals cannot be summed into a usable interval for coverage (errors not independent), so none is claimed. Gap-weighted siting on units: OR_MODEL.md.
+
+### 7.5 Heat (hook)
+`/Users/khalid/projects/_shared_data/heat/READY` was absent when this was written (directory empty). Hook: `web/data/heat.json` (stops with heat_score, Pareto cool-vs-fast walking) is read defensively by the Evidence > Heat view and the Layers heat toggle stays disabled until it exists; the router already accepts per-leg walk times (`Net.access` returns seconds), so a heat product would plug in as a cost on access legs (fast vs cool Pareto) without touching RAPTOR. Not implemented, no heat result is claimed.
