@@ -26,11 +26,6 @@ def sh(w, m): return float(w[m].sum() / w.sum())
 out["worldpop_all"] = dict(total=float(P["pop"].sum()), pct_400=100 * sh(P["pop"].values, P.d_nearest_m.values <= 400), pct_800=100 * sh(P["pop"].values, P.d_nearest_m.values <= 800))
 out["worldpop_footprint"] = dict(total=float(P["pop"][foot].sum()), pct_400=100 * sh(P["pop"].values[foot], P.d_nearest_m.values[foot] <= 400), pct_800=100 * sh(P["pop"].values[foot], P.d_nearest_m.values[foot] <= 800))
 out["units"] = {f"pct_{r}": 100 * sh(pop_pt, d <= r) for r in (400, 800)}
-sl = (U.pop_est.values - U.pop_lo.values) / 1.645; sh_ = (U.pop_hi.values - U.pop_est.values) / 1.645; draws = {400: [], 800: []}
-for _ in range(200):
-    z = rng.standard_normal(len(U)); pu = np.clip(U.pop_est.values + np.where(z < 0, z * sl, z * sh_), 0, None)[R] / K
-    for r in (400, 800): draws[r].append(100 * pu[d <= r].sum() / pu.sum())
-for r in (400, 800): out["units"][f"pct_{r}_band95_independent_unit_errors"] = [float(np.percentile(draws[r], 2.5)), float(np.percentile(draws[r], 97.5))]
 out["units"]["people_no_stop_800"] = float(pop_pt[d > 800].sum()); out["worldpop_all"]["people_no_stop_800"] = float(P["pop"][P.d_nearest_m > 800].sum())
 out["units"]["unit_pop_inside_hex_footprint_note"] = "units cover built-up area only; people living in the desert fringe are outside the units"
 # --- hourly presence-weighted coverage

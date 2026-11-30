@@ -28,7 +28,12 @@ def gap_export():
                 sensitivity=S["sensitivity"], car_model=S["car_model"], price_of_fast_access=S["price_of_fast_access"], distance=S["breakdowns"]["distance_km"], hour=S["breakdowns"]["hour"], worst_districts=S["worst_districts"], best_districts=S["best_districts"], caveats=S["caveats"])
     try: keep["tod_effect"] = json.load(open("data/processed/gap/gap_tod_compare.json"))
     except Exception: pass
-    json.dump(keep, open("web/data/gap_summary.json", "w"), default=float)
+    def clean(o):
+        if isinstance(o, float) and o != o: return None
+        if isinstance(o, dict): return {k: clean(v) for k, v in o.items()}
+        if isinstance(o, list): return [clean(v) for v in o]
+        return o
+    json.dump(clean(keep), open("web/data/gap_summary.json", "w"), default=float)
     for n in ("districts", "od"):
         open(f"web/data/gap_{n}.geojson", "w").write(open(f"data/processed/gap/gap_{n}_base.geojson").read())
 if __name__ == "__main__": gap_export()

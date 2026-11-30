@@ -1,0 +1,56 @@
+{
+ "tag": "units",
+ "cells": "data/raw/unit_points.parquet",
+ "n_candidates": 5099,
+ "weights": "gap weight = clip((district median gap + 40 x unreachable share) / city value, 0.5, 2.0); districts with <25 survey trips get the city value",
+ "runs": [
+  {
+   "p": 50,
+   "pop_obj": {
+    "pop_covered_A": 2058589.696478907,
+    "pop_covered_B": 2019605.3782854765
+   },
+   "gapweighted_obj": {
+    "w_covered_A": 1910125.5151363157,
+    "w_covered_B": 1946691.1518402556
+   },
+   "price_of_targeting_pct": 1.8937391098435397,
+   "gain_targeted_pct": 1.9143054429766382,
+   "overlap_sites": 41,
+   "mean_gapweight_selected_A": 0.9349972797867825,
+   "mean_gapweight_selected_B": 0.9909465135514055
+  },
+  {
+   "p": 150,
+   "pop_obj": {
+    "pop_covered_A": 3841046.6855445923,
+    "pop_covered_B": 3815879.1319936328
+   },
+   "gapweighted_obj": {
+    "w_covered_A": 3660325.9328407943,
+    "w_covered_B": 3693554.1441461276
+   },
+   "price_of_targeting_pct": 0.6552264424609877,
+   "gain_targeted_pct": 0.9077937843514627,
+   "overlap_sites": 124,
+   "mean_gapweight_selected_A": 0.9671151424719489,
+   "mean_gapweight_selected_B": 0.9970237014435611
+  },
+  {
+   "p": 400,
+   "pop_obj": {
+    "pop_covered_A": 5614132.325485252,
+    "pop_covered_B": 5588317.450772462
+   },
+   "gapweighted_obj": {
+    "w_covered_A": 5471071.068597812,
+    "w_covered_B": 5495434.139598822
+   },
+   "price_of_targeting_pct": 0.45981949152860135,
+   "gain_targeted_pct": 0.44530715641488694,
+   "overlap_sites": 346,
+   "mean_gapweight_selected_A": 0.9995149224555956,
+   "mean_gapweight_selected_B": 1.0393189946012833
+  }
+ ]
+}
