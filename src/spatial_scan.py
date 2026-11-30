@@ -24,7 +24,7 @@ def llr(m, b, M, B):
     mm, bb = m[ok], b[ok]
     out[ok] = mm * np.log(mm / bb) + (M - mm) * np.log(np.maximum(M - mm, 1e-9) / (B - bb)) - M * np.log(M / B)
     return out
-def scan(gdf, base, meas, k=20, radii_km=(0.75, 1.5, 2.5, 4, 6, 9, 13), reps=499, max_frac=0.25, seed=1, centroid=False):
+def scan(gdf, base, meas, k=20, radii_km=(0.75, 1.5, 2.5, 4, 6, 9, 13), reps=499, max_frac=0.25, seed=1, centroid=False, centers=None):
     """gdf: polygons (any crs); base/meas: per-region arrays. Returns dict(clusters=DataFrame, null_max, ...)."""
     rng = np.random.default_rng(seed); g = gdf.to_crs(32636).reset_index(drop=True); n = len(g)
     base = np.asarray(base, float); meas = np.asarray(meas, float); B, M = base.sum(), meas.sum()
@@ -35,7 +35,7 @@ def scan(gdf, base, meas, k=20, radii_km=(0.75, 1.5, 2.5, 4, 6, 9, 13), reps=499
     b_pt = base[R] / kk; m_pt = meas[R] / kk
     tree = cKDTree(X); cen = np.c_[g.geometry.centroid.x, g.geometry.centroid.y]
     rows, cols, wins = [], [], []
-    for ci in range(n):
+    for ci in (range(n) if centers is None else centers):
         for r in radii_km:
             idx = tree.query_ball_point(cen[ci], r * 1000)
             if not idx: continue

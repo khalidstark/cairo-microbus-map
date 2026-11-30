@@ -30,11 +30,28 @@ def decompose(j, t0, egress):
             if w is None: continue
             wt = min(w["h"] / 2, router.MAX_WAIT); v = w["arr"][l["apos"]] - w["dep"][l["bpos"]]; wait += wt; iv += v; t += wt + v
     return dict(acc=acc, xfer_walk=xf, wait=wait, iv=iv, egr=egress)
+def journey2(tau, par, k, dest, t0):
+    """Like Net.journey, but (a) destination stops must be improved by a ride in round k (a shared origin/destination stop must not mask real rides),
+    (b) back-tracking searches earlier rounds for the parent so the access walk is never lost."""
+    bs, bt = None, 1e12
+    for s, w in dest:
+        if s in par[k] and tau[k][s] + w < bt: bt, bs = tau[k][s] + w, s
+    if bs is None or bt >= 1e11: return None
+    legs = []; s = bs; kk = k; guard = 0
+    while guard < 60:
+        guard += 1; pr = None
+        while kk >= 0 and (pr := par[kk].get(s)) is None: kk -= 1
+        if pr is None: break
+        if pr[0] == "access": legs.append({"type": "walk", "to": s, "sec": pr[2]}); break
+        if pr[0] == "walk": legs.append({"type": "walk", "from": pr[1], "to": s, "sec": pr[2]}); s = pr[1]; continue
+        _, pi, bp, ap = pr; p = net.pats[pi]; legs.append({"type": "ride", "pattern": pi, "from": p["stops"][bp], "to": s, "bpos": bp, "apos": ap, "fare": net.leg_fare(p, bp, ap)})
+        s = p["stops"][bp]; kk -= 1
+    legs.reverse(); return {"k": k, "arrive": bt, "legs": legs, "fare": sum(l.get("fare", 0) for l in legs), "dest_stop": bs}
 def plan(oa, da, t0, pen=0):
     if not oa or not da: return None
     tau, par = net.run(oa, t0); best = None
     for k in range(1, router.K + 1):
-        j = net.journey(tau, par, k, da, t0)
+        j = journey2(tau, par, k, da, t0)
         if j and any(l["type"] == "ride" for l in j["legs"]):
             g = j["arrive"] + (k - 1) * pen
             if best is None or g < best[0]: best = (g, j)

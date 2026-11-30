@@ -34,14 +34,10 @@ def gap_export():
 if __name__ == "__main__": gap_export()
 
 def disruption_export():
-    D = json.load(open("data/processed/disruption.json")); C = pd.read_parquet("data/processed/disruption_cells.parquet")
-    scen = [("Metro line 1 down", "m1"), ("Metro line 2 down", "m2"), ("Metro line 3 down", "m3"), ("Downtown metro trunk", "trunk"), ("Bus corridor 1", "b1"), ("Bus corridor 2", "b2"), ("Bus corridor 3", "b3"), ("Bus corridor 4", "b4")]
-    cols = {c: c for c in C.columns if c.startswith("loss_")}; feats = []
-    keys = sorted(cols)  # order of scenarios as written
-    names = [s["scenario"] for s in D["table"] if s["profile"] == "general" and s["scenario"] != "baseline"]
+    D = json.load(open("data/processed/disruption.json")); C = pd.read_parquet("data/processed/disruption_cells.parquet"); feats = []
     for _, r in C.iterrows():
         pr = {"pop": int(r["pop"]), "base": int(r.base)}
-        for nm, col in zip(names, [c for c in C.columns if c.startswith("loss_")]): pr["l_" + {"Metro line 1 down": "m1", "Metro line 2 down": "m2", "Metro line 3 down": "m3"}.get(nm, "trunk" if nm.startswith("Downtown") else "b" + nm.split()[2])] = int(max(r[col], 0) // 1000)
+        for k in ("m1", "m2", "m3", "trunk", "b1", "b2", "b3", "b4"): pr["l_" + k] = int(max(r["loss_" + k], 0) // 1000)
         feats.append({"type": "Feature", "properties": pr, "geometry": {"type": "Point", "coordinates": [round(r.lon, 4), round(r.lat, 4)]}})
     json.dump({"type": "FeatureCollection", "features": feats}, open("web/data/disruption_cells.geojson", "w"))
     json.dump(D, open("web/data/disruption.json", "w"))

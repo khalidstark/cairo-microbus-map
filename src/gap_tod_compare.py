@@ -1,6 +1,6 @@
 """Paired comparison on the same trips: 9-window calibrated network (base) vs hourly CoarseETA network."""
 import json, pandas as pd, numpy as np
-A = pd.read_parquet("data/processed/gap/gap_analysis_base.parquet"); H = pd.read_parquet("data/processed/gap/gap_trips_hourly.parquet")[["tid", "K3_ok", "K3_total", "K3_iv", "K3_wait"]]
+A = pd.read_parquet("data/processed/gap/gap_analysis_base.parquet"); H = pd.read_parquet("data/processed/gap/gap_route_hourly.parquet")[["tid", "K3_ok", "K3_total", "K3_iv", "K3_wait"]]
 M = A.merge(H, on="tid", suffixes=("", "_h")); M = M[M.tr_min.notna() & M.K3_total.notna()].copy(); M["h_min"] = M.K3_total / 60
 M["d"] = M.h_min - M.tr_min; M["rel"] = M.h_min / M.tr_min
 out = dict(n_paired=len(M), median_change_min=float(M.d.median()), median_ratio_hourly_over_base=float(M.rel.median()), p10=float(M.rel.quantile(.1)), p90=float(M.rel.quantile(.9)),

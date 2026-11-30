@@ -1,0 +1,273 @@
+{
+ "ready_marker_present": false,
+ "units": {
+  "pct_400": 48.076868611125875,
+  "pct_800": 75.1911707108872,
+  "pct_400_90": [
+   53.84603289845682,
+   28.496248360502257
+  ],
+  "pct_800_90": [
+   84.05506254190364,
+   45.16832285978346
+  ],
+  "people_no_stop_800": 4661580.24777448,
+  "unit_pop_inside_hex_footprint_note": "units cover built-up area only; people living in the desert fringe are outside the units"
+ },
+ "total_pop_units": 18790004.93513889,
+ "total_pop_units_90": [
+  10398809.443773035,
+  60270933.189852804
+ ],
+ "wp_pop_same_units": 21495302.353458013,
+ "points_per_unit": 12,
+ "worldpop_all": {
+  "total": 21310932.00700461,
+  "pct_400": 48.13435767682703,
+  "pct_800": 73.29367360851587,
+  "people_no_stop_800": 5691367.05885791
+ },
+ "worldpop_footprint": {
+  "total": 20540601.459014725,
+  "pct_400": 49.60558689910643,
+  "pct_800": 75.16292233614294
+ },
+ "presence_weighted_by_period": {
+  "night": {
+   "people_present": 18784728.0,
+   "pct_present_within_400": 48.326921463012695,
+   "pct_present_within_800": 75.27785897254944
+  },
+  "am_peak": {
+   "people_present": 18775624.0,
+   "pct_present_within_400": 48.774075508117676,
+   "pct_present_within_800": 75.40529370307922
+  },
+  "midday": {
+   "people_present": 18770224.0,
+   "pct_present_within_400": 49.03521239757538,
+   "pct_present_within_800": 75.49126148223877
+  },
+  "pm_peak": {
+   "people_present": 18772018.0,
+   "pct_present_within_400": 48.99880290031433,
+   "pct_present_within_800": 75.47008395195007
+  },
+  "evening": {
+   "people_present": 18776232.0,
+   "pct_present_within_400": 48.75620901584625,
+   "pct_present_within_800": 75.40740966796875
+  }
+ },
+ "districts": {
+  "n": 66,
+  "spearman_desert_score": 0.9714776467115747,
+  "top10_overlap_desert": 9,
+  "top10_people_no_stop_overlap": 7,
+  "top_unserved_worldpop": [
+   [
+    "Imbaba",
+    493447.0
+   ],
+   [
+    "Qanatir Al-Khayriyya",
+    448917.0
+   ],
+   [
+    "Badrashain",
+    427417.0
+   ],
+   [
+    "Qalyub",
+    391540.0
+   ],
+   [
+    "Auseem",
+    390595.0
+   ],
+   [
+    "Al Khanka",
+    364982.0
+   ]
+  ],
+  "top_unserved_units": [
+   [
+    "Zemam Out",
+    383321.0
+   ],
+   [
+    "Al Khanka",
+    356861.0
+   ],
+   [
+    "Imbaba",
+    332187.0
+   ],
+   [
+    "Ashmun",
+    283775.0
+   ],
+   [
+    "Qalyub",
+    275164.0
+   ],
+   [
+    "Shibin al-Qanatir",
+    260751.0
+   ]
+  ]
+ },
+ "scan_units": {
+  "n_windows": 7527,
+  "clusters": [
+   {
+    "cx": 320327.268,
+    "cy": 3344998.392,
+    "radius_km": 13.0,
+    "llr": 613454.507,
+    "rel_risk": 4.228,
+    "pop": 1154727.436,
+    "unserved": 1010621.763,
+    "share": 0.875,
+    "p_poisson": 0.005,
+    "p_perm": 0.005
+   },
+   {
+    "cx": 346413.394,
+    "cy": 3347788.545,
+    "radius_km": 13.0,
+    "llr": 235117.182,
+    "rel_risk": 2.273,
+    "pop": 2152340.01,
+    "unserved": 1059124.318,
+    "share": 0.492,
+    "p_poisson": 0.005,
+    "p_perm": 0.005
+   },
+   {
+    "cx": 303138.989,
+    "cy": 3324615.899,
+    "radius_km": 13.0,
+    "llr": 195063.36,
+    "rel_risk": 3.949,
+    "pop": 346044.196,
+    "unserved": 321521.685,
+    "share": 0.929,
+    "p_poisson": 0.005,
+    "p_perm": 0.005
+   },
+   {
+    "cx": 296241.228,
+    "cy": 3357138.061,
+    "radius_km": 13.0,
+    "llr": 115318.394,
+    "rel_risk": 4.15,
+    "pop": 176604.551,
+    "unserved": 176604.551,
+    "share": 1.0,
+    "p_poisson": 0.005,
+    "p_perm": 0.005
+   },
+   {
+    "cx": 365741.25,
+    "cy": 3322994.076,
+    "radius_km": 13.0,
+    "llr": 111567.096,
+    "rel_risk": 3.743,
+    "pop": 215274.609,
+    "unserved": 193810.48,
+    "share": 0.9,
+    "p_poisson": 0.005,
+    "p_perm": 0.005
+   },
+   {
+    "cx": 374710.464,
+    "cy": 3349371.58,
+    "radius_km": 13.0,
+    "llr": 69354.513,
+    "rel_risk": 3.949,
+    "pop": 116254.81,
+    "unserved": 111864.261,
+    "share": 0.962,
+    "p_poisson": 0.005,
+    "p_perm": 0.005
+   },
+   {
+    "cx": 326629.537,
+    "cy": 3311587.758,
+    "radius_km": 6.0,
+    "llr": 64997.983,
+    "rel_risk": 2.471,
+    "pop": 362237.1,
+    "unserved": 215948.902,
+    "share": 0.596,
+    "p_poisson": 0.005,
+    "p_perm": 0.005
+   },
+   {
+    "cx": 332401.494,
+    "cy": 3358185.863,
+    "radius_km": 4.0,
+    "llr": 22273.282,
+    "rel_risk": 4.053,
+    "pop": 34577.065,
+    "unserved": 34577.065,
+    "share": 1.0,
+    "p_poisson": 0.005,
+    "p_perm": 0.165
+   },
+   {
+    "cx": 345854.28,
+    "cy": 3317879.681,
+    "radius_km": 1.5,
+    "llr": 17315.662,
+    "rel_risk": 3.927,
+    "pop": 28758.748,
+    "unserved": 27891.652,
+    "share": 0.97,
+    "p_poisson": 0.005,
+    "p_perm": 0.39
+   },
+   {
+    "cx": 319962.692,
+    "cy": 3329104.294,
+    "radius_km": 2.5,
+    "llr": 14339.196,
+    "rel_risk": 3.181,
+    "pop": 38817.667,
+    "unserved": 30500.898,
+    "share": 0.786,
+    "p_poisson": 0.005,
+    "p_perm": 0.61
+   },
+   {
+    "cx": 325056.765,
+    "cy": 3322155.6,
+    "radius_km": 0.75,
+    "llr": 12858.067,
+    "rel_risk": 1.878,
+    "pop": 173032.701,
+    "unserved": 79968.535,
+    "share": 0.462,
+    "p_poisson": 0.005,
+    "p_perm": 0.69
+   },
+   {
+    "cx": 335022.636,
+    "cy": 3322368.397,
+    "radius_km": 2.5,
+    "llr": 12662.339,
+    "rel_risk": 1.756,
+    "pop": 224362.816,
+    "unserved": 96891.869,
+    "share": 0.432,
+    "p_poisson": 0.005,
+    "p_perm": 0.715
+   }
+  ],
+  "n_significant_perm": 7
+ },
+ "scan_worldpop_hex": {
+  "n_significant_perm": 8
+ }
+}
