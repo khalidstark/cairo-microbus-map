@@ -19,13 +19,13 @@ const VIEWS = [
   { id: 'fail', label: 'If it fails', sub: 'disruption', title: 'If it fails' },
   { id: 'scan', label: 'Deserts?', sub: 'spatial scan', title: 'Are transit deserts real?' },
   { id: 'units', label: 'Pop. units', sub: 'WorldPop vs units', title: 'Population units' },
-  { id: 'heat', label: 'Heat', sub: 'stop exposure', title: 'Heat exposure' }
+  { id: 'heat', label: 'Heat', sub: 'walks and shade', title: 'Heat exposure' }
 ];
 const ST = {
   gap: { metric: 'gap', od: true },
   fail: { scn: 'm1', prof: 'step_free' },
   scan: { method: 'sampled20' },
-  tod: {}, units: {}, heat: {}
+  tod: {}, units: {}, heat: { layer: 'lst', xvar: 'cov' }
 };
 
 /* ---------- data ---------- */
@@ -67,7 +67,7 @@ function clearMap() {
   own.markers.forEach(m => m.remove());
   own.layers = []; own.sources = []; own.markers = []; own.handlers = []; own.images = [];
   if (map) map.getCanvas().style.cursor = '';
-  if (cur !== 'heat') heatLayer(heatToggle);
+  heatLayer();
 }
 function marker(el, lngLat) { const m = new maplibregl.Marker({ element: el, anchor: 'center' }).setLngLat(lngLat).addTo(map); own.markers.push(m); return m; }
 function bboxOf(feats) {
@@ -533,46 +533,124 @@ async function showUnits(tok) {
 }
 
 /* ====================================================================== */
-/* VIEW 6: heat                                                            */
+/* VIEW 6: heat (shared Landsat surface-temperature product; see src/heat_exposure.py) */
 /* ====================================================================== */
-let heatData = null, heatToggle = false;
-function heatLayer(on) {
+let heatData = null, heatToggle = false, HD = null;
+const degC = (v, d = 1) => isNum(v) ? v.toFixed(d) + ' °C' : 'n/a';
+function lstLegend() {
+  const o = heatData && heatData.overlay; if (!o) return '';
+  const r = o.ramp, lo = r[0][0], hi = r[r.length - 1][0], pos = t => ((t - lo) / (hi - lo) * 100).toFixed(1);
+  return `<div class="hx-ramp" style="background:linear-gradient(90deg,${r.map(([t, c]) => `${c} ${pos(t)}%`).join(',')})"></div>
+    <div class="hx-ticks" aria-hidden="true">${r.filter((_, i) => i % 2 === 0).map(([t]) => `<span style="left:${pos(t)}%">${t}°</span>`).join('')}</div>
+    <p class="ev-note">Land <strong>surface</strong> temperature in °C: Landsat 8/9, median of cloud-free summer scenes 2021-2025, at about 10:30. Not air temperature and not what a person feels; afternoon surfaces are hotter. Accuracy about ±2 °C, ${o.px_m} m pixels. Blue is water, crops and trees; the desert edge is as hot as the built city.</p>`;
+}
+const rasterWanted = () => !!(heatData && heatData.overlay) && (heatToggle || (C.S.tab === 'evidence' && cur === 'heat' && ST.heat.layer === 'lst'));
+function heatLayer() {
   if (!map) return;
-  ['evg-heat'].forEach(id => { if (map.getLayer(id)) map.removeLayer(id); });
-  if (map.getSource('evg-heat')) map.removeSource('evg-heat');
-  if (!on || !heatData || !heatData.stops) return;
-  const st = heatData.stops.filter(s => isNum(s.lat) && isNum(s.lon) && isNum(s.heat_score));
-  if (!st.length) return;
-  const sc = st.map(s => s.heat_score), lo = Math.min(...sc), hi = Math.max(...sc);
-  map.addSource('evg-heat', { type: 'geojson', data: { type: 'FeatureCollection', features: st.map(s => ({ type: 'Feature', properties: { id: s.id, name: s.name, heat: s.heat_score, walk: s.walk_heat_min ?? null }, geometry: { type: 'Point', coordinates: [s.lon, s.lat] } })) } });
-  map.addLayer({ id: 'evg-heat', type: 'circle', source: 'evg-heat', layout: { 'circle-sort-key': ['get', 'heat'] }, paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, 2.5, 13, 6], 'circle-color': rampExpr(['get', 'heat'], lo, hi === lo ? lo + 1 : hi), 'circle-opacity': .88, 'circle-stroke-width': .8, 'circle-stroke-color': outlineCol() } });
+  const on = rasterWanted(), has = !!map.getLayer('hx-lst');
+  if (!on) { if (has) map.removeLayer('hx-lst'); if (map.getSource('hx-lst')) map.removeSource('hx-lst'); return; }
+  if (!has) {
+    const o = heatData.overlay;
+    if (!map.getSource('hx-lst')) map.addSource('hx-lst', { type: 'image', url: o.url, coordinates: o.coordinates });
+    map.addLayer({ id: 'hx-lst', type: 'raster', source: 'hx-lst', paint: { 'raster-fade-duration': 0, 'raster-resampling': 'linear' } }, map.getLayer('desert-fill') ? 'desert-fill' : underLines());
+  }
+  map.setPaintProperty('hx-lst', 'raster-opacity', C.theme() === 'dark' ? .66 : .74);
+}
+function scatterSvg(pts, xl, yl, c) {
+  const W = 340, H = 236, ml = 38, mr = 12, mt = 12, mb = 36;
+  const xs = pts.map(p => p.x), ys = pts.map(p => p.y), x0 = Math.min(0, Math.floor(Math.min(...xs) / 10) * 10), x1 = Math.ceil(Math.max(...xs) / 10) * 10 || 1, y0 = Math.floor(Math.min(...ys)), y1 = Math.ceil(Math.max(...ys));
+  const x = v => ml + (v - x0) / (x1 - x0 || 1) * (W - ml - mr), y = v => mt + (y1 - v) / (y1 - y0 || 1) * (H - mt - mb);
+  const xt = [0, .25, .5, .75, 1].map(f => x0 + (x1 - x0) * f), yt = []; for (let v = y0; v <= y1 + 1e-9; v += (y1 - y0) > 6 ? 2 : 1) yt.push(v);
+  const byX = pts.slice().sort((a, b) => b.x - a.x), byY = pts.slice().sort((a, b) => b.y - a.y), lab = new Set([byX[0], byX[1], byY[0], byY[byY.length - 1]]);
+  return `<svg class="ev-chart hx-sc" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(yl)} against ${esc(xl)} for ${pts.length} districts. Spearman rho ${c.rho}, 95% interval ${c.lo} to ${c.hi}.">
+    ${yt.map(v => `<line class="gl" x1="${ml}" x2="${W - mr}" y1="${y(v)}" y2="${y(v)}"/><text class="ax" x="${ml - 6}" y="${y(v) + 3.5}" text-anchor="end">${v}°</text>`).join('')}
+    ${xt.map(v => `<text class="ax" x="${x(v)}" y="${H - mb + 14}" text-anchor="middle">${Math.round(v)}</text>`).join('')}
+    ${pts.map(p => `<circle class="pt" cx="${x(p.x).toFixed(1)}" cy="${y(p.y).toFixed(1)}" r="${(3 + Math.sqrt(p.pop / 1e6) * 4).toFixed(1)}"><title>${esc(p.name)}: ${p.x.toFixed(0)} / ${p.y.toFixed(1)} °C</title></circle>`).join('')}
+    ${[...lab].map(p => { const r = x(p.x) > W - 90; return `<text class="val" x="${(x(p.x) + (r ? -7 : 7)).toFixed(1)}" y="${(y(p.y) + 3.5).toFixed(1)}" text-anchor="${r ? 'end' : 'start'}">${esc(p.name)}</text>`; }).join('')}
+    <text x="${(ml + W - mr) / 2}" y="${H - 5}" text-anchor="middle">${esc(xl)}</text></svg>`;
+}
+const HXV = {
+  cov: { k: 'home_lst_vs_no_stop_800', x: d => 100 - d.pct_800m, y: d => d.home_lst, xl: 'Residents with no stop within 800 m (%)', yl: 'Surface temperature where residents live' },
+  gap: { k: 'walk_lst_vs_gap', x: d => d.gap_min, y: d => d.walk_lst, xl: 'Transit slower than car (median minutes)', yl: 'Surface temperature along access walks' }
+};
+const rhoTxt = c => c && c.rho != null ? `ρ = ${String(c.rho).replace('-', MINUS)} (95% CI ${String(c.lo).replace('-', MINUS)} to ${String(c.hi).replace('-', MINUS)}), ${c.n} districts` : 'n/a';
+function heatScatter() {
+  const v = HXV[ST.heat.xvar], c = HD.corr[v.k];
+  const pts = HD.districts.filter(d => d.in_corr && isNum(v.x(d)) && isNum(v.y(d))).map(d => ({ name: d.name, pop: d.pop, x: v.x(d), y: v.y(d) }));
+  $('#hxScatter').innerHTML = `<div class="ev-sub">${esc(v.yl)} (°C). Dot size = residents.</div>${scatterSvg(pts, v.xl, v.yl, c)}<p class="ev-note" style="margin-top:2px">Spearman rank correlation <strong>${rhoTxt(c)}</strong></p>`;
+}
+function heatLegendHtml() {
+  const m = ST.heat.layer;
+  if (m === 'lst') return lstLegend();
+  if (m === 'stops') return `<div class="ev-ramp"></div><div class="ev-ramp-l"><span>low priority</span><span>hot, unshaded and busy</span></div><p class="ev-note">Each dot is a physical stop (stops within 150 m merged). Ringed dots are the 25 highest scores. Hover or tap for the numbers.</p>`;
+  return `<div class="ev-ramp"></div><div class="ev-ramp-l"><span>43°</span><span>45°</span><span>47°+</span></div><div class="ev-nodata"><i></i>Too few residents near a stop</div><p class="ev-note">Mean surface temperature along residents' walks to their nearest stop, by district. The whole range is about 4 °C, twice the satellite's stated error.</p>`;
+}
+function heatMap(refit) {
+  clearMap(); heatLayer();
+  const m = ST.heat.layer, dark = C.theme() === 'dark';
+  if (m === 'stops') {
+    const st = HD.stops, hi = st[0].heat_score;
+    addSrc('evs-hx', { type: 'FeatureCollection', features: st.map(s => ({ type: 'Feature', properties: { ...s }, geometry: { type: 'Point', coordinates: [s.lon, s.lat] } })) });
+    addLyr({ id: 'evl-hx', type: 'circle', source: 'evs-hx', layout: { 'circle-sort-key': ['get', 'heat_score'] }, paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, ['case', ['<=', ['get', 'rank'], 25], 5, 2.2], 13, ['case', ['<=', ['get', 'rank'], 25], 11, 6]], 'circle-color': rampExpr(['get', 'heat_score'], 5, hi), 'circle-opacity': .9, 'circle-stroke-width': ['case', ['<=', ['get', 'rank'], 25], 2, .6], 'circle-stroke-color': ['case', ['<=', ['get', 'rank'], 25], dark ? '#ffffff' : '#14110c', outlineCol()] } });
+    onMap('mousemove', 'evl-hx', e => { map.getCanvas().style.cursor = 'pointer'; popup(e.lngLat, stopPop(e.features[e.features.length - 1].properties)); });
+    onMap('mouseleave', 'evl-hx', () => { map.getCanvas().style.cursor = ''; popup(null); });
+    onMap('click', 'evl-hx', e => popup(e.lngLat, stopPop(e.features[e.features.length - 1].properties)));
+  } else if (m === 'dist' && HD.geo) {
+    addSrc('evs-hxd', HD.geo);
+    addLyr({ id: 'evl-hxd', type: 'fill', source: 'evs-hxd', paint: { 'fill-color': ['case', ['==', ['typeof', ['get', 'walk_lst']], 'number'], rampExpr(['get', 'walk_lst'], 43, 47), dark ? '#3a4352' : '#b9b3a6'], 'fill-opacity': dark ? .7 : .72 } }, underLines());
+    addLyr({ id: 'evl-hxd-o', type: 'line', source: 'evs-hxd', paint: { 'line-color': outlineCol(), 'line-width': .8, 'line-opacity': .7 } }, underLines());
+    const pop = e => { const p = e.features[0].properties, n = k => (p[k] == null || p[k] === 'null') ? null : +p[k]; popup(e.lngLat, `<div class="ev-pop"><b>${esc(p.name)}</b><dl><dt>Along access walks</dt><dd>${degC(n('walk_lst'))}</dd><dt>Where residents live</dt><dd>${degC(n('home_lst'))}</dd><dt>Access walk</dt><dd>${isNum(n('walk_min')) ? n('walk_min').toFixed(1) + ' min' : 'n/a'}</dd><dt>No stop within 800 m</dt><dd>${isNum(n('pct_800m')) ? (100 - n('pct_800m')).toFixed(0) + '%' : 'n/a'}</dd><dt>Car gap</dt><dd>${isNum(n('gap_min')) ? n('gap_min').toFixed(0) + ' min' : 'too few trips'}</dd></dl></div>`); };
+    onMap('mousemove', 'evl-hxd', e => { map.getCanvas().style.cursor = 'pointer'; pop(e); });
+    onMap('mouseleave', 'evl-hxd', () => { map.getCanvas().style.cursor = ''; popup(null); });
+    onMap('click', 'evl-hxd', pop);
+  }
+  if (refit) fit([31.05, 29.88, 31.52, 30.2], 12);
+}
+function stopPop(p) {
+  return `<div class="ev-pop"><b>#${p.rank} ${esc(p.name)}</b><div class="s">shade priority ${(+p.heat_score).toFixed(0)} of 100</div><dl><dt>Surface at stop</dt><dd>${degC(+p.lst)}</dd><dt>Modelled shade, 15:00</dt><dd>${Math.round(+p.shade * 100)}%</dd><dt>Routes</dt><dd>${p.routes}</dd><dt>Vehicles / h</dt><dd>${num(+p.tph)}</dd><dt>Residents nearest</dt><dd>${short(+p.pop)}</dd></dl></div>`;
 }
 async function showHeat(tok) {
-  const Hd = await load('heat.json'); if (tok !== token) return;
-  if (!Hd || !Hd.stops) { body().innerHTML = pending('Heat exposure', 'heat.json', 'Walking to a stop in Cairo summers is a health risk, not just a delay. This view will rank the most heat-exposed stops, show them on the map, and plot the trade-off between the fastest and the coolest route.'); return; }
-  heatData = Hd;
-  const st = Hd.stops.filter(s => isNum(s.heat_score)).sort((a, b) => b.heat_score - a.heat_score), top = st.slice(0, 12), mx = top.length ? top[0].heat_score : 1;
-  let html = `<div class="ev-view"><h2 class="ev-h">Heat exposure</h2><p class="ev-lede">Which stops make riders wait or walk in the most heat? Higher score means hotter surroundings.</p>
-    <div class="card ev-card"><div class="ev-card-h"><h3>Most heat-exposed stops</h3></div><div class="ev-ramp"></div><div class="ev-ramp-l"><span>cooler</span><span>hotter</span></div>
-    <ol class="ev-list">${top.map((s, i) => `<li><button type="button" class="ev-item" data-i="${i}"><div class="t"><span class="rk">${i + 1}</span><span class="nm">${esc(s.name || s.id)}</span></div><div class="m"><span>heat score <b>${s.heat_score.toFixed(1)}</b></span>${isNum(s.walk_heat_min) ? `<span>hot walk <b>${s.walk_heat_min.toFixed(1)} min</b></span>` : ''}</div></button></li>`).join('')}</ol></div>`;
-  if (Hd.pareto && Hd.pareto.length) html += `<div class="card ev-card"><div class="ev-card-h"><h3>Fast versus cool</h3></div>${paretoSvg(Hd.pareto)}</div>`;
-  if (Hd.note) html += `<div class="card ev-card warn"><p class="ev-sub" style="margin:0;color:var(--text)">${esc(Hd.note)}</p></div>`;
-  body().innerHTML = html + '</div>';
+  const [Hd, geo] = await Promise.all([load('heat.json'), load('heat_districts.geojson')]); if (tok !== token) return;
+  if (!Hd || !Hd.stops || !Hd.summary) { body().innerHTML = pending('Heat exposure', 'heat.json', 'Walking to a stop in a Cairo summer is a health risk, not just a delay. This view needs the heat-exposure export (run <code>src/heat_exposure.py</code>).'); return; }
+  heatData = HD = Hd; HD.geo = geo;
+  const s = Hd.summary, f = Hd.stops_facts, c = Hd.corr, top = Hd.stops.slice(0, 12), b45 = s.share_above_45c_if_lst_pm2c, rr = Hd.reroute;
+  let html = `<div class="ev-view"><h2 class="ev-h">Heat exposure</h2><p class="ev-lede">How hot is the ground people cross to reach a stop, where would shade reach the most riders, and are the worst-served districts also the hottest? Satellite <strong>surface</strong> temperature along the walks of <strong>${short(s.pop_with_access_walk)} residents</strong> to their nearest stop.</p>
+    <div class="kpis">
+      ${kpi(`${s.walk_lst_mean_c.toFixed(1)}<small>°C</small>`, 'Surface along the walk', `80% of walks: ${s.walk_lst_p10_c} to ${s.walk_lst_p90_c} °C`, 'satellite accuracy about ±2 °C', 'hero')}
+      ${kpi(`${Math.round(s.share_walk_time_above_45c * 100)}<small>%</small>`, 'Of walk time above 45 °C', 'surface, at about 10:30', `${Math.round(b45[0] * 100)}% to ${Math.round(b45[1] * 100)}% if the satellite reads 2 °C high or low`)}
+      ${kpi(`${Math.round(s.shade_15h_mean * 100)}<small>%</small>`, 'Of the walk in shade', 'modelled at 15:00 in July', 'buildings and tree cover; heights biased low')}
+      ${kpi(`${s.walk_min_median}<small>min</small>`, 'Median access walk', `${Math.round(s.share_with_stop_800m_street * 100)}% have a stop within 800 m by street`, `9 in 10 walk under ${s.walk_min_p90} min`)}
+    </div>
+    <div class="card ev-card"><div class="ev-card-h"><h3>On the map</h3></div>
+      <div class="ev-seg" role="radiogroup" aria-label="Heat map layer" id="hxLayer">${radioBtns([['lst', 'Surface', 'temperature'], ['stops', 'Stops', 'shade priority'], ['dist', 'Districts', 'walk heat']], ST.heat.layer)}</div>
+      <div id="hxLegend">${heatLegendHtml()}</div></div>
+    <div class="card ev-card"><div class="ev-card-h"><h3>Where shade would reach the most riders</h3></div>
+      <p class="ev-sub">Priority = hot, unshaded stop × busy stop (routes, scheduled vehicles per hour, residents whose nearest stop it is). There are no ridership counts, so "busy" is a proxy. ${num(f.n_clusters)} physical stops ranked.</p>
+      <ol class="ev-list">${top.map((t, i) => `<li><button type="button" class="ev-item${t.p_top >= .8 ? '' : ' ns'}" data-i="${i}"><div class="t"><span class="rk">${i + 1}</span><span class="nm">${esc(t.name)}</span></div><div class="m"><span>surface <b>${degC(t.lst)}</b></span><span>shade <b>${Math.round(t.shade * 100)}%</b></span><span><b>${t.routes}</b> routes</span><span><b>${num(t.tph)}</b> veh/h</span><span>top 25 in <b>${Math.round(t.p_top * 100)}%</b> of error draws</span></div></button></li>`).join('')}</ol>
+      <p class="ev-note">A shortlist, not an order. Stops differ little (80% sit between ${f.lst_at_stops_p10_c} and ${f.lst_at_stops_p90_c} °C), so with 1 °C of local satellite error and the shade model's height bias only ${f.top_k_stable} of the top ${f.top_k} stay there in 80% of draws (filled badge). ${Math.round(f.share_clusters_no_modelled_shade * 100)}% of stops have under 5% modelled shade. Busy stops are not hotter than quiet ones (${rhoTxt(f.rho_busy_vs_lst).replace('districts', 'stops')}).</p></div>
+    <div class="card ev-card"><div class="ev-card-h"><h3>Do the worst-served districts have the hottest walks?</h3></div>
+      <div class="ev-big"><b>No</b><span>no reliable link in either direction</span></div>
+      <div class="ev-seg" role="radiogroup" aria-label="Compare heat with" id="hxX">${radioBtns([['cov', 'Coverage', 'no stop in 800 m'], ['gap', 'Car gap', 'transit vs car']], ST.heat.xvar)}</div>
+      <div id="hxScatter"></div>
+      <table class="ev-table hx-corr"><thead><tr><th scope="col">District-level pair</th><th scope="col">ρ</th><th scope="col">95% CI</th><th scope="col">n</th></tr></thead><tbody>
+        ${[['home_lst_vs_no_stop_800', 'Home surface temp. vs no stop in 800 m'], ['walk_lst_vs_gap', 'Walk surface temp. vs car gap'], ['home_lst_vs_unreach', 'Home surface temp. vs no transit path'], ['crop_vs_no_stop_800', 'Cropland share vs no stop in 800 m'], ['walk_min_vs_gap', 'Walk minutes vs car gap'], ['dose_vs_gap', 'Heat dose (°C-min) vs car gap']].map(([k, l]) => { const r = c[k], sig = r.lo > 0 || r.hi < 0; return `<tr class="${sig ? 'base' : ''}"><td>${l}</td><td>${sgn(r.rho, 2)}</td><td>${sgn(r.lo, 2)} to ${sgn(r.hi, 2)}</td><td>${r.n}</td></tr>`; }).join('')}</tbody></table>
+      <p class="ev-note">The least-covered districts are farm districts on the Delta fringe (Qanatir, Auseem, Badrashain, Tukh), and irrigated land is the coolest surface in the region, so poor coverage and hot ground do not coincide. Where transit loses most to the car, walks are <strong>longer</strong>, not hotter: heat dose rises with the gap only because walk minutes do. Intervals are bootstraps over districts; highlighted rows exclude zero.</p></div>
+    <div class="card ev-card"><div class="ev-card-h"><h3>Shade, not rerouting</h3></div>
+      <div class="ev-big"><b>${(rr.mean_reduction * 100).toFixed(1)}%</b><span>mean exposure cut from taking the coolest walking route</span></div>
+      <p class="ev-note">The heat team compared fastest and coolest walking routes on ${rr.n} feeder walks: median saving ${(rr.median_reduction * 100).toFixed(1)}%, 9 in 10 under ${(rr.p90_reduction * 100).toFixed(0)}%. Streets are uniformly hot at this resolution, so the router does not offer a "cool route". The lever is shade at stops and on their approaches.</p></div>
+    <details class="ev-data card ev-card"><summary>All ${Hd.districts.length} districts</summary><table class="ev-table"><thead><tr><th scope="col">District</th><th scope="col">Home °C</th><th scope="col">Walk °C</th><th scope="col">Walk min</th><th scope="col">No stop</th></tr></thead><tbody>${Hd.districts.slice().sort((a, b) => b.home_lst - a.home_lst).map(d => `<tr><td>${esc(d.name)}</td><td>${d.home_lst.toFixed(1)}</td><td>${isNum(d.walk_lst) ? d.walk_lst.toFixed(1) : MINUS}</td><td>${isNum(d.walk_min) ? d.walk_min.toFixed(1) : MINUS}</td><td>${isNum(d.pct_800m) ? Math.round(100 - d.pct_800m) + '%' : MINUS}</td></tr>`).join('')}</tbody></table></details>
+    <div class="card ev-card warn"><p class="ev-sub" style="margin:0;color:var(--text)">${esc(Hd.note)}</p></div></div>`;
+  body().innerHTML = html;
   live('Heat exposure loaded.');
-  heatLayer(true);
-  VIEWS.find(v => v.id === 'heat').map = () => showHeat(token);
-  $$('#evBody .ev-item').forEach(b => b.addEventListener('click', () => { const s = top[+b.dataset.i]; map.flyTo({ center: [s.lon, s.lat], zoom: 14, padding: pad(), duration: C.REDUCED ? 0 : 900 }); popup([s.lon, s.lat], `<div class="ev-pop"><b>${esc(s.name || s.id)}</b><dl><dt>Heat score</dt><dd>${s.heat_score.toFixed(1)}</dd></dl></div>`); }));
-  onMap('mousemove', 'evg-heat', e => { const p = e.features[0].properties; map.getCanvas().style.cursor = 'pointer'; popup(e.lngLat, `<div class="ev-pop"><b>${esc(p.name || p.id)}</b><dl><dt>Heat score</dt><dd>${(+p.heat).toFixed(1)}</dd></dl></div>`); });
-  onMap('mouseleave', 'evg-heat', () => { map.getCanvas().style.cursor = ''; popup(null); });
-  const b = bboxOf(st.map(s => ({ geometry: { coordinates: [s.lon, s.lat] } }))); fit(b, 12);
-}
-function paretoSvg(P) {
-  const W = 340, H = 220, ml = 40, mr = 14, mt = 12, mb = 34;
-  const xs = P.map(p => p.fast_min), ys = P.map(p => p.cool_min), x0 = Math.min(...xs) * .9, x1 = Math.max(...xs) * 1.05, y0 = Math.min(...ys) * .9, y1 = Math.max(...ys) * 1.05;
-  const x = v => ml + (v - x0) / (x1 - x0 || 1) * (W - ml - mr), y = v => mt + (y1 - v) / (y1 - y0 || 1) * (H - mt - mb);
-  return `<svg class="ev-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Scatter of fast-route minutes against cool-route minutes for ${P.length} trips"><line class="gl" x1="${ml}" x2="${W - mr}" y1="${H - mb}" y2="${H - mb}"/><line class="gl" x1="${ml}" x2="${ml}" y1="${mt}" y2="${H - mb}"/>
-    ${P.map(p => `<circle cx="${x(p.fast_min)}" cy="${y(p.cool_min)}" r="5" fill="var(--accent)" stroke="var(--surface)" stroke-width="1.5"><title>${esc(p.label || '')}: ${p.fast_min} / ${p.cool_min} min</title></circle>${p.label ? `<text x="${x(p.fast_min) + 8}" y="${y(p.cool_min) + 3.5}">${esc(p.label)}</text>` : ''}`).join('')}
-    <text x="${(ml + W - mr) / 2}" y="${H - 6}" text-anchor="middle">Fast option (min)</text><text transform="translate(11 ${(mt + H - mb) / 2}) rotate(-90)" text-anchor="middle">Cool option (min)</text></svg>`;
+  heatScatter(); heatMap(true);
+  VIEWS.find(v => v.id === 'heat').map = () => heatMap(false);
+  radio($('#hxLayer'), v => { ST.heat.layer = v; $('#hxLegend').innerHTML = heatLegendHtml(); heatMap(false); });
+  radio($('#hxX'), v => { ST.heat.xvar = v; heatScatter(); });
+  $$('#evBody .ev-item').forEach(b => b.addEventListener('click', () => {
+    const t = top[+b.dataset.i];
+    if (ST.heat.layer !== 'stops') { ST.heat.layer = 'stops'; $$('#hxLayer button').forEach(x => { const on = x.dataset.v === 'stops'; x.setAttribute('aria-checked', on); x.tabIndex = on ? 0 : -1; }); $('#hxLegend').innerHTML = heatLegendHtml(); heatMap(false); }
+    map.flyTo({ center: [t.lon, t.lat], zoom: 14.5, padding: pad(), duration: C.REDUCED ? 0 : 900 }); popup([t.lon, t.lat], stopPop(t)); if (C.MOBILE()) C.setSheet('half');
+  }));
 }
 
 /* ====================================================================== */
@@ -607,7 +685,7 @@ function setView(id) {
 function onTab(id) {
   if (!map) return;
   if (id === 'evidence') { setView(cur || 'gap'); }
-  else { token++; clearMap(); heatLayer(heatToggle); if (/^#evidence/.test(location.hash)) try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
+  else { token++; clearMap(); if (/^#evidence/.test(location.hash)) try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
 }
 function openFromHash() {
   const m = /^#evidence(?:\/(\w+))?/.exec(location.hash); if (!m) return false;
@@ -616,14 +694,17 @@ function openFromHash() {
   if (C.MOBILE() && C.S.sheet === 'peek') C.setSheet('half');
   return true;
 }
-/* heat layer toggle in the Map layers tab */
+/* surface-temperature overlay toggle in the Map layers tab */
 async function addHeatToggle() {
   const host = $('#toggles'); if (!host || $('#tg-heat')) return;
-  heatData = await load('heat.json'); const ok = !!(heatData && heatData.stops);
-  const row = document.createElement('div'); row.className = 'tg'; row.id = 'tg-heat'; if (!ok) { row.setAttribute('aria-disabled', 'true'); row.title = 'Heat exposure data (heat.json) is not available yet'; }
-  row.innerHTML = `<span class="sw" style="background:#d5436c"></span><div class="lab"><b id="lb-heat">Heat-exposed stops</b><small>${ok ? 'Stops coloured by heat score' : 'Not available yet: waiting for heat.json'}</small></div><span class="switch-hit"><button class="switch" role="switch" id="sw-heat" aria-labelledby="lb-heat" aria-checked="false" ${ok ? '' : 'disabled aria-describedby="hd-heat" title="Heat exposure data (heat.json) is not available yet"'}></button></span><span id="hd-heat" class="sr">Disabled: heat exposure data is not available yet.</span>`;
+  heatData = await load('heat.json'); const ok = !!(heatData && heatData.overlay);
+  const row = document.createElement('div'); row.className = 'tg'; row.id = 'tg-heat'; if (!ok) row.setAttribute('aria-disabled', 'true');
+  row.innerHTML = `<span class="sw" style="background:linear-gradient(90deg,#7fcdbb,#fecc5c,#e31a1c)"></span><div class="lab"><b id="lb-heat">Surface temperature</b><small>${ok ? 'Landsat summer daytime, not air temperature' : 'Not available: run src/heat_exposure.py'}</small></div><span class="switch-hit"><button class="switch" role="switch" id="sw-heat" aria-labelledby="lb-heat" aria-checked="false" ${ok ? '' : 'disabled'}></button></span>`;
   host.appendChild(row);
-  if (ok) $('#sw-heat').addEventListener('click', e => { heatToggle = !heatToggle; e.currentTarget.setAttribute('aria-checked', heatToggle); heatLayer(heatToggle || cur === 'heat'); });
+  if (!ok) return;
+  const lg = document.createElement('div'); lg.className = 'card'; lg.id = 'heatLegend'; lg.hidden = true; lg.innerHTML = `<div class="eyebrow">Surface temperature</div>${lstLegend()}`;
+  $('#pane-layers').appendChild(lg);
+  $('#sw-heat').addEventListener('click', e => { heatToggle = !heatToggle; e.currentTarget.setAttribute('aria-checked', heatToggle); lg.hidden = !heatToggle; heatLayer(); });
 }
 function init() {
   C = window.CMM; map = C.map;
@@ -631,7 +712,7 @@ function init() {
   document.addEventListener('cmm:tab', e => onTab(e.detail));
   document.addEventListener('cmm:theme', () => {
     if (C.S.tab === 'evidence' && cur) { const v = VIEWS.find(x => x.id === cur); if (v && v.map) { clearMap(); v.map(); } }
-    else if (heatToggle) heatLayer(true);
+    else heatLayer();
   });
   $$('[data-open-evidence]').forEach(b => b.addEventListener('click', () => { C.selectTab('evidence'); if (C.MOBILE() && C.S.sheet === 'peek') C.setSheet('half'); }));
   addEventListener('hashchange', openFromHash);
