@@ -189,10 +189,12 @@ function paintTheme() {
   map.setLayoutProperty('ref-dark', 'visibility', d ? 'visible' : 'none');
   map.setPaintProperty('bg', 'background-color', d ? '#0f1217' : '#e9e4d8');
   if (!map.getLayer('l-bus')) return;
-  const dim = !!S.res || S.tab === 'evidence';
+  const dim = !!S.res || S.tab === 'evidence' || S.d3;   /* in 3D the flat lines stay as a faint ground trace */
   map.setPaintProperty('l-bus', 'line-opacity', (d ? .62 : .5) * (dim ? .3 : 1));
   map.setPaintProperty('l-micro', 'line-opacity', (d ? .72 : .58) * (dim ? .3 : 1));
+  if (S.res && S.res.fastest) routeOpacity();
   map.setPaintProperty('l-metro-case', 'line-color', d ? '#f4f6f9' : '#14110c');
+  map.setPaintProperty('l-metro-case', 'line-opacity', S.d3 ? .18 : .95); map.setPaintProperty('l-metro', 'line-opacity', S.d3 ? .4 : 1);
   map.setPaintProperty('l-metro-st', 'circle-stroke-color', d ? '#0c1016' : '#14110c');
   map.setPaintProperty('l-stops', 'circle-color', d ? '#1c232d' : '#fff');
   map.setPaintProperty('l-stops', 'circle-stroke-color', d ? '#c7ced9' : '#3b3a36');
@@ -482,24 +484,29 @@ function drawRoute(d, fit) {
     s.bounds = c; all.push(...c);
   });
   map.getSource('route').setData({ type: 'FeatureCollection', features: F });
-  ['r-case', 'r-line', 'r-flow', 'r-walk', 'r-walk-b'].forEach(l => map.setPaintProperty(l, 'line-opacity', l === 'r-flow' ? .95 : l === 'r-walk-b' ? .9 : l === 'r-case' ? .95 : 1));
-  if (fit) fitTo(all);
+  routeOpacity();
+  S.routeFeats = F; document.dispatchEvent(new CustomEvent('cmm:route', { detail: { feats: F, fit } }));
+  if (fit && !S.d3) fitTo(all);
 }
+/* in 3D the ride legs are drawn as an arch by view3d.js; the flat line stays as a faint ground trace */
+function routeOpacity() { const o = S.d3 ? { 'r-case': 0, 'r-line': .3, 'r-flow': 0, 'r-walk': 1, 'r-walk-b': .9 } : { 'r-case': .95, 'r-line': 1, 'r-flow': .95, 'r-walk': 1, 'r-walk-b': .9 }; for (const l in o) map.setPaintProperty(l, 'line-opacity', o[l]); }
 function clearRoute() {
   if (!map.getSource('route')) return; map.getSource('route').setData({ type: 'FeatureCollection', features: [] });
+  if (S.routeFeats) { S.routeFeats = null; document.dispatchEvent(new CustomEvent('cmm:route', { detail: { feats: null } })); }
   ['r-case', 'r-line', 'r-flow', 'r-walk', 'r-walk-b'].forEach(l => map.setPaintProperty(l, 'line-opacity', 0));
 }
 function fitTo(coords) {
   const b = new maplibregl.LngLatBounds(); coords.forEach(c => b.extend(c)); if (S.A) b.extend([S.A.ll[1], S.A.ll[0]]); if (S.B) b.extend([S.B.ll[1], S.B.ll[0]]);
   if (b.isEmpty()) return;
   const pad = MOBILE() ? { top: 90, bottom: innerHeight * .52 + 24, left: 36, right: 36 } : { left: 440, top: 80, right: 50, bottom: 60 };
-  map.fitBounds(b, { padding: pad, duration: REDUCED ? 0 : 1400, maxZoom: 15.5, essential: true });
+  map.fitBounds(b, { padding: pad, duration: REDUCED ? 0 : 1400, maxZoom: 15.5, bearing: map.getBearing(), essential: true });
 }
 
 /* ---------- time ---------- */
 function setTime(t, fromPreset) {
   S.t = t; $('#timeOut').textContent = hhmm(t); $('#timeRange').value = t;
   $$('#presets button').forEach(b => b.setAttribute('aria-checked', +b.dataset.t === t));
+  document.dispatchEvent(new CustomEvent('cmm:time', { detail: t }));
   plan();
 }
 $$('#presets button').forEach(b => b.addEventListener('click', () => setTime(+b.dataset.t)));

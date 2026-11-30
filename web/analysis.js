@@ -573,7 +573,8 @@ const HXV = {
   cov: { k: 'home_lst_vs_no_stop_800', x: d => 100 - d.pct_800m, y: d => d.home_lst, xl: 'Residents with no stop within 800 m (%)', yl: 'Surface temperature where residents live' },
   gap: { k: 'walk_lst_vs_gap', x: d => d.gap_min, y: d => d.walk_lst, xl: 'Transit slower than car (median minutes)', yl: 'Surface temperature along access walks' }
 };
-const rhoTxt = c => c && c.rho != null ? `ρ = ${String(c.rho).replace('-', MINUS)} (95% CI ${String(c.lo).replace('-', MINUS)} to ${String(c.hi).replace('-', MINUS)}), ${c.n} districts` : 'n/a';
+const r2 = v => v.toFixed(2).replace('-', MINUS);
+const rhoTxt = c => c && c.rho != null ? `ρ = ${r2(c.rho)} (95% CI ${r2(c.lo)} to ${r2(c.hi)}), ${c.n} districts` : 'n/a';
 function heatScatter() {
   const v = HXV[ST.heat.xvar], c = HD.corr[v.k];
   const pts = HD.districts.filter(d => d.in_corr && isNum(v.x(d)) && isNum(v.y(d))).map(d => ({ name: d.name, pop: d.pop, x: v.x(d), y: v.y(d) }));
@@ -616,7 +617,7 @@ async function showHeat(tok) {
   const s = Hd.summary, f = Hd.stops_facts, c = Hd.corr, top = Hd.stops.slice(0, 12), b45 = s.share_above_45c_if_lst_pm2c, rr = Hd.reroute;
   let html = `<div class="ev-view"><h2 class="ev-h">Heat exposure</h2><p class="ev-lede">How hot is the ground people cross to reach a stop, where would shade reach the most riders, and are the worst-served districts also the hottest? Satellite <strong>surface</strong> temperature along the walks of <strong>${short(s.pop_with_access_walk)} residents</strong> to their nearest stop.</p>
     <div class="kpis">
-      ${kpi(`${s.walk_lst_mean_c.toFixed(1)}<small>°C</small>`, 'Surface along the walk', `80% of walks: ${s.walk_lst_p10_c} to ${s.walk_lst_p90_c} °C`, 'satellite accuracy about ±2 °C', 'hero')}
+      ${kpi(`${s.walk_lst_mean_c.toFixed(1)}<small>°C</small>`, 'Surface along the walk', `80% of walks: ${s.walk_lst_p10_c} to ${s.walk_lst_p90_c} °C`, 'satellite accuracy about ±2 °C', 'hero')}
       ${kpi(`${Math.round(s.share_walk_time_above_45c * 100)}<small>%</small>`, 'Of walk time above 45 °C', 'surface, at about 10:30', `${Math.round(b45[0] * 100)}% to ${Math.round(b45[1] * 100)}% if the satellite reads 2 °C high or low`)}
       ${kpi(`${Math.round(s.shade_15h_mean * 100)}<small>%</small>`, 'Of the walk in shade', 'modelled at 15:00 in July', 'buildings and tree cover; heights biased low')}
       ${kpi(`${s.walk_min_median}<small>min</small>`, 'Median access walk', `${Math.round(s.share_with_stop_800m_street * 100)}% have a stop within 800 m by street`, `9 in 10 walk under ${s.walk_min_p90} min`)}

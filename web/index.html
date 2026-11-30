@@ -26,12 +26,17 @@
 <div id="loader" class="loader" role="status" aria-live="polite"><div class="loader-bar"><i></i></div><span id="loader-text">Loading network...</span></div>
 
 <div class="map-tools">
+  <div class="seg seg-pill d3-pill" role="group" aria-label="3D view">
+    <button type="button" id="d3-btn" aria-pressed="false" title="3D view: buildings, routes stacked above the city, simulated vehicles">3D</button>
+    <button type="button" id="orbit-btn" aria-pressed="false" title="Slowly rotate the camera" hidden>Orbit</button>
+  </div>
   <div class="seg seg-pill" role="group" aria-label="Map click behaviour">
     <button type="button" id="mode-plan" class="on" aria-pressed="true">Plan trip</button>
     <button type="button" id="mode-inspect" aria-pressed="false">Inspect lines</button>
   </div>
 </div>
 
+<div id="hud3d" class="hud3d" hidden></div>
 <aside id="linecard" class="linecard" hidden aria-live="polite"></aside>
 
 <main id="panel" class="panel" aria-label="Journey planner and network insights">
@@ -144,5 +149,6 @@
 <script src="router.js"></script>
 <script src="app.js"></script>
 <script src="analysis.js"></script>
+<script src="view3d.js"></script>
 </body>
 </html>

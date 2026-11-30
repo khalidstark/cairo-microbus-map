@@ -194,7 +194,12 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 .pending{font-size:12.5px;color:var(--muted);margin-top:8px}
 
 /* map overlays */
-.map-tools{position:fixed;top:16px;right:16px;z-index:15}
+.map-tools{position:fixed;top:16px;right:16px;z-index:15;display:flex;gap:8px;align-items:flex-start}
+.d3-pill button{min-width:52px}.d3-pill button.busy{opacity:.55;pointer-events:none}
+.hud3d{position:fixed;z-index:14;left:calc(var(--panel-w) + 32px);bottom:16px;max-width:330px;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:10px 14px;display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:2px 10px;pointer-events:none}
+.hud3d b{font-family:var(--font-d);font-size:22px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.hud3d span{font-size:13px;font-weight:600}
+.hud3d small{grid-column:1/-1;font-size:11px;color:var(--muted);line-height:1.4}
 .seg-pill{box-shadow:var(--shadow);background:var(--surface);border:1px solid var(--line)}
 .seg-pill button{min-height:44px;padding:0 16px;font-size:13px;font-weight:600;flex-direction:row;white-space:nowrap}
 .seg-pill button.on{background:var(--text);color:var(--bg)}
@@ -229,6 +234,8 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
   .panel-body{padding:0 14px calc(var(--hid,0px) + 28px);touch-action:pan-y}
   .map-tools{top:calc(10px + env(safe-area-inset-top));left:12px;right:12px;display:flex;justify-content:center}
   .seg-pill{width:100%}.seg-pill button{flex:1}
+  .seg-pill.d3-pill{width:auto;flex:none}.d3-pill button{padding:0 12px;min-width:46px}
+  .hud3d{left:12px;right:12px;bottom:auto;top:calc(66px + env(safe-area-inset-top));max-width:none;padding:8px 12px}.hud3d b{font-size:18px}.hud3d small{font-size:10.5px}
   .linecard{top:68px;left:12px;right:12px;width:auto}
   .loader{top:70px}
   .maplibregl-ctrl-bottom-left,.maplibregl-ctrl-bottom-right{display:none}

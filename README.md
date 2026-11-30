@@ -4,9 +4,17 @@ Digital-Matatus-style map and multimodal journey planner for Greater Cairo's inf
 
 **Run the demo**: `cd web && python3 -m http.server 8765` then open http://localhost:8765 (static; routing runs in the browser, `web/router.js`).
 
+**3D mode** (the `3D` button, or `?view=3d`, add `&orbit=1` for a rotating camera): extruded buildings, routes stacked above the city, stops as columns sized by routes served, vehicles simulated from each route's headway for the chosen hour, and the chosen journey as an arch. The building tiles (150 MB, GlobalBuildingAtlas, z12-14) are shared between projects and **not committed**; link them once:
+
+```
+ln -s /Users/khalid/projects/_shared_data/tiles/buildings web/tiles3d
+```
+
+`web/tiles3d` is git-ignored. Without the link 3D still works, only without buildings. deck.gl 9.0.38 is vendored in `web/vendor/` and loaded on first use of 3D.
+
 | Path | What |
 |---|---|
-| `web/` | MapLibre app (line map, click-to-route, time toggle, desert layer, insights); `web/screenshots/` |
+| `web/` | MapLibre app (line map, click-to-route, time toggle, desert layer, insights, 3D mode in `view3d.js`); `web/screenshots/` |
 | `data/processed/cairo_multimodal_gtfs.zip` | Validated merged GTFS (605 routes, 2,305 stops) |
 | `data/processed/*.json, *.csv` | Calibration, OR results, district table, R5 validation |
 | `src/` | Feed build, router (`router.py`), analysis, OR models |

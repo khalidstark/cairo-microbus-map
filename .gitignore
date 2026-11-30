@@ -5,3 +5,4 @@ __pycache__/
 .env
 .cache/
 tools/*.jar
+web/tiles3d
