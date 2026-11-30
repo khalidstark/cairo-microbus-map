@@ -41,12 +41,13 @@ stops["wheelchair_boarding"] = 0
 
 # ---- Metro from OSM relations (L1, L2, L3): stop order from relation, names from node tags
 rel = json.load(open(f"{RAW}/osm/routes.json"))["elements"]; nodes = {e["id"]: e for e in json.load(open(f"{RAW}/osm/metro_nodes.json"))["elements"]}
+# L3 has two services that share the trunk Adly Mansour - Kit Kat: relation 17625746 to Cairo University and relation 2063304 to Rod El-Farag Axis.
 metro_lines = {}
-for rid, ref in [(421705, "1"), (421706, "2"), (17625746, "3")]:  # 17625746: Adly Mansour -> Cairo University (longest L3 member list)
+for key, rid, ref in [("1", 421705, "1"), ("2", 421706, "2"), ("3", 17625746, "3"), ("3B", 2063304, "3")]:
     e = next(x for x in rel if x["id"] == rid)
     seq = [(m["ref"], m["lat"], m["lon"]) for m in e["members"] if m["type"] == "node" and m["role"].startswith("stop")]
     # L1 relation goes Helwan->El Marg; keep as given
-    metro_lines[ref] = {"colour": e["tags"].get("colour", "#888"), "seq": seq, "from": e["tags"].get("from"), "to": e["tags"].get("to"), "osm_rel": rid}
+    metro_lines[key] = {"ref": ref, "colour": e["tags"].get("colour", "#888"), "seq": seq, "from": e["tags"].get("from"), "to": e["tags"].get("to"), "osm_rel": rid}
 # measure metro speed/dwell from TfC 2016 Metro GTFS (L1)
 ms = pd.read_csv(f"{RAW}/gtfs_metro/stop_times.txt").merge(pd.read_csv(f"{RAW}/gtfs_metro/stops.txt")[["stop_id", "stop_lat", "stop_lon"]], on="stop_id")
 ms = ms[ms.trip_id == "T_L1_N"].sort_values("stop_sequence")
@@ -54,16 +55,24 @@ ms["a"] = ms.arrival_time.map(hms); ms["dp"] = ms.departure_time.map(hms)
 dist = hav(ms.stop_lat.shift(), ms.stop_lon.shift(), ms.stop_lat, ms.stop_lon)
 dwell = float((ms.dp - ms.a).median()); run = (ms.a - ms.dp.shift()); METRO_V = float((dist[1:].sum()) / (run[1:].sum() / 3600))
 print("metro measured run speed km/h", METRO_V, "dwell", dwell)
-METRO_PEAK, METRO_OFF = 180, 300  # ASSUMPTION headways (s); TfC 2016 nominal 104-162 s considered optimistic
-mstops, mroutes, mpat = [], [], []
-for ref, L in metro_lines.items():
-    ids = []
+# Metro headways from OFFICIAL trip counts (Ministry of Transport operating plan, Feb 2026, working days: L1 488, L2 610, L3 461 trips/day,
+# both directions; first/last trains 05:15-00:15, L2 to about 00:35). headway per direction = service span / (trips / 2). Sources: docs/DATA_SOURCES.md.
+# No peak / off-peak split is published, so the headway is constant all day. ASSUMPTION: L3 trips split evenly between its two services.
+METRO_TRIPS = {"1": 488, "2": 610, "3": 461}; METRO_SPAN_H = {"1": 19.0, "2": 19.33, "3": 19.0}
+METRO_HEADWAY = {k: int(round(METRO_SPAN_H[k] * 3600 / (METRO_TRIPS[k] / 2))) for k in METRO_TRIPS}
+METRO_HEADWAY["3"] = METRO_HEADWAY["3B"] = 2 * METRO_HEADWAY["3"]  # each L3 service runs every other train
+print("metro headway s per direction", METRO_HEADWAY)
+mstops, mroutes, mpat = [], [], []; seen_m = set()
+for key, L in metro_lines.items():
+    ids = []; ref = L["ref"]
     for i, (nid, la, lo) in enumerate(L["seq"]):
-        t = nodes.get(nid, {}).get("tags", {}); sid = f"M{ref}_{nid}"
-        mstops.append({"stop_id": sid, "stop_name": t.get("name:en") or t.get("name") or sid, "stop_name_ar": t.get("name"), "stop_lat": la, "stop_lon": lo, "wheelchair_boarding": 0}); ids.append(sid)
-    mroutes.append({"route_id": f"METRO_L{ref}", "agency_id": "NAT_METRO", "route_short_name": f"M{ref}", "route_long_name": f"Cairo Metro Line {ref}", "route_type": 1, "route_color": L["colour"].lstrip("#")})
-    mpat.append((f"METRO_L{ref}", ids))
-mst = pd.DataFrame(mstops); log("metro_stations_from_osm", len(mst), "Metro L1-L3 stops from OSM route relations 421705/421706/17625746; L3 relation ends at Cairo University (OSM mapping incomplete vs. full 34 stations)")
+        t = nodes.get(nid, {}).get("tags", {}); sid = f"M{ref}_{nid}"; ids.append(sid)
+        if sid in seen_m: continue
+        seen_m.add(sid); mstops.append({"stop_id": sid, "stop_name": t.get("name:en") or t.get("name") or sid, "stop_name_ar": t.get("name"), "stop_lat": la, "stop_lon": lo, "wheelchair_boarding": 0})
+    if key == ref: mroutes.append({"route_id": f"METRO_L{ref}", "agency_id": "NAT_METRO", "route_short_name": f"M{ref}", "route_long_name": f"Cairo Metro Line {ref}", "route_type": 1, "route_color": L["colour"].lstrip("#")})
+    mpat.append((f"METRO_L{ref}", ids, key))
+mst = pd.DataFrame(mstops); log("metro_stations_from_osm", len(mst), "Metro L1-L3 stations from OSM route relations 421705 / 421706 / 17625746 (L3 to Cairo University) / 2063304 (L3 to Rod El-Farag Axis)")
+log("metro_headways_from_official_trip_counts", len(METRO_HEADWAY), f"Seconds per direction {METRO_HEADWAY} from trips/day {METRO_TRIPS} over {METRO_SPAN_H} h; constant all day; L3 split evenly between its two services (assumption)")
 
 # ---- TomTom time-of-day calibration of bus run times (factors from src/calibrate.py; absent on first pass)
 st_rawtimes = st[["trip_id", "stop_id", "stop_sequence", "arr", "dep"]].copy()
@@ -86,31 +95,26 @@ routes["route_color"] = routes.agency_id.map({"P_O_14": "F28C28", "P_B_8": "E5B8
 routes["route_text_color"] = "FFFFFF"
 routes["mean_km"] = routes.route_id.map(rkm)
 ragency = routes.set_index("route_id").agency_id
-fare_attr = [{"fare_id": f"{a}_{p}", "price": p, "currency_type": "EGP", "payment_method": 0, "transfers": 0, "agency_id": a} for a, p in sorted({(ragency[r], microbus_fare(k)) for r, k in rkm.items()})]
+fare_attr = [{"fare_id": f"{a}_{p}", "price": p, "currency_type": "EGP", "payment_method": 0, "transfers": 0, "agency_id": a} for a, p in sorted({(ragency[r], bus_fare(ragency[r], k)) for r, k in rkm.items()})]
 fare_attr += [{"fare_id": f"NAT_METRO_{p}", "price": float(p), "currency_type": "EGP", "payment_method": 0, "transfers": 0, "agency_id": "NAT_METRO"} for p in (10, 12, 15, 20)]
-fare_rules = pd.DataFrame([{"fare_id": f"{ragency[r]}_{microbus_fare(k)}", "route_id": r} for r, k in rkm.items()])
+fare_rules = pd.DataFrame([{"fare_id": f"{ragency[r]}_{bus_fare(ragency[r], k)}", "route_id": r} for r, k in rkm.items()])
 
 # metro trips/frequencies/stop_times
 WINS = [(hms(a), hms(b)) for a, b in freq[["start_time", "end_time"]].drop_duplicates().itertuples(index=False)]
-m_trips, m_st, m_freq = [], [], []
-for rid, ids in mpat:
+m_trips, m_st, m_freq, m_shape = [], [], [], []
+for rid, ids, key in mpat:
+    sfx = "B" if key.endswith("B") else ""
     for dirn, seq in [(0, ids), (1, ids[::-1])]:
-        tid = f"{rid}_{dirn}"; sh = f"{rid}_shape{dirn}"
+        tid = f"{rid}_{sfx}{dirn}"; sh = f"{rid}_shape{sfx}{dirn}"
         m_trips.append({"route_id": rid, "service_id": "Ground_Daily", "trip_id": tid, "direction_id": dirn, "shape_id": sh, "wheelchair_accessible": 1})
         t = 0; prev = None
         for i, sid in enumerate(seq):
             r = mst[mst.stop_id == sid].iloc[0]
             if prev is not None: t += hav(prev[0], prev[1], r.stop_lat, r.stop_lon) / METRO_V * 3600
             m_st.append({"trip_id": tid, "arrival_time": fmt(21600 + t), "departure_time": fmt(21600 + t + dwell), "stop_id": sid, "stop_sequence": i + 1}); t += dwell; prev = (r.stop_lat, r.stop_lon)
+            m_shape.append({"shape_id": sh, "shape_pt_sequence": i + 1, "shape_pt_lat": r.stop_lat, "shape_pt_lon": r.stop_lon})  # straight station-to-station polyline
         for a, b in WINS:
-            peak = (7 * 3600 <= a < 10 * 3600) or (15 * 3600 <= a < 19 * 3600)
-            m_freq.append({"trip_id": tid, "start_time": fmt(a), "end_time": fmt(b), "headway_secs": METRO_PEAK if peak else METRO_OFF})
-# metro shapes = straight station-to-station polylines
-m_shape = []
-for rid, ids in mpat:
-    for dirn, seq in [(0, ids), (1, ids[::-1])]:
-        for i, sid in enumerate(seq):
-            r = mst[mst.stop_id == sid].iloc[0]; m_shape.append({"shape_id": f"{rid}_shape{dirn}", "shape_pt_sequence": i + 1, "shape_pt_lat": r.stop_lat, "shape_pt_lon": r.stop_lon})
+            m_freq.append({"trip_id": tid, "start_time": fmt(a), "end_time": fmt(b), "headway_secs": METRO_HEADWAY[key]})
 trips_all = pd.concat([trips[["route_id", "service_id", "trip_id", "direction_id", "shape_id", "wheelchair_accessible"]], pd.DataFrame(m_trips)])
 trips_all["wheelchair_accessible"] = trips_all.wheelchair_accessible.astype("Int64")
 st_all = pd.concat([st.assign(arrival_time=st.arr.map(fmt), departure_time=st.dep.map(fmt))[["trip_id", "arrival_time", "departure_time", "stop_id", "stop_sequence"]], pd.DataFrame(m_st)])

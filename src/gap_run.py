@@ -44,9 +44,9 @@ def journey2(tau, par, k, dest, t0):
         if pr is None: break
         if pr[0] == "access": legs.append({"type": "walk", "to": s, "sec": pr[2]}); break
         if pr[0] == "walk": legs.append({"type": "walk", "from": pr[1], "to": s, "sec": pr[2]}); s = pr[1]; continue
-        _, pi, bp, ap = pr; p = net.pats[pi]; legs.append({"type": "ride", "pattern": pi, "from": p["stops"][bp], "to": s, "bpos": bp, "apos": ap, "fare": net.leg_fare(p, bp, ap)})
+        _, pi, bp, ap = pr; p = net.pats[pi]; legs.append({"type": "ride", "pattern": pi, "from": p["stops"][bp], "to": s, "bpos": bp, "apos": ap})
         s = p["stops"][bp]; kk -= 1
-    legs.reverse(); return {"k": k, "arrive": bt, "legs": legs, "fare": sum(l.get("fare", 0) for l in legs), "dest_stop": bs}
+    legs.reverse(); return {"k": k, "arrive": bt, "legs": legs, "fare": router.price_legs(legs, net.pats), "dest_stop": bs}
 def plan(oa, da, t0, pen=0):
     if not oa or not da: return None
     tau, par = net.run(oa, t0); best = None

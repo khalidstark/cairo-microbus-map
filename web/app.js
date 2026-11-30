@@ -251,7 +251,7 @@ function applyToggle(t) {
 }
 function setToggleAvail(id, ok) {
   const t = TOGGLES.find(x => x.id === id); t.avail = ok; const row = $('#tg-' + id); if (!row) return;
-  row.removeAttribute('aria-disabled'); $('#sw-' + id).disabled = !ok; row.querySelector('small').textContent = id === 'desert' ? 'Population far from any stop (400 m walk)' : 'Suggested routes that fill coverage gaps';
+  row.removeAttribute('aria-disabled'); $('#sw-' + id).disabled = !ok; row.querySelector('small').textContent = id === 'desert' ? 'Population far from any stop (400 m walk)' : 'Straight lines from unserved clusters to the nearest hub: a heuristic, not designed routes';
 }
 function buildLegend() {
   const items = [['#F28C28', 'Orange microbus (14-seat)'], ['#E5B800', '8-seat microbus'], ['#8E5BD0', 'Coop minibus (29-seat)'], ['#1E7DC8', 'CTA bus'], ['#1AA99A', 'CTA minibus'], ['#D1456B', 'Mwasalat Misr bus']];
@@ -433,7 +433,7 @@ function renderResults(fit) {
     M.hidden = true; clearRoute();
     const night = S.t >= 82800 || S.t < 21600;
     let why = r?.error || 'Try other points.';
-    if (/No stops within/.test(why) && S.A && S.B) { const na = !S.net.access(S.A.ll[0], S.A.ll[1]).length, nb = !S.net.access(S.B.ll[0], S.B.ll[1]).length; why = `No mapped stop within 800 m of ${na && nb ? 'the origin or the destination' : na ? 'the origin (A)' : 'the destination (B)'}`; }
+    if (/No stop within/.test(why) && S.A && S.B) { const na = !S.net.access(S.A.ll[0], S.A.ll[1]).length, nb = !S.net.access(S.B.ll[0], S.B.ll[1]).length; why = `No mapped stop within an 800 m walk (about 615 m in a straight line) of ${na && nb ? 'the origin or the destination' : na ? 'the origin (A)' : 'the destination (B)'}`; }
     J.innerHTML = `<div class="err"><b>No journey found</b>${esc(why.replace(/\.$/, ''))}. ${night ? 'Few services run at this hour; try a daytime departure.' : 'Move the pin closer to a served road, or change the time.'}</div>`;
     S.res = r ? { ...r } : null; if (S.res) S.res.fastest = null;
     if (MOBILE() && S.sheet === 'peek') setSheet('half');   /* otherwise the message stays below the fold */
@@ -445,7 +445,7 @@ function renderResults(fit) {
   $$('.mode', M).forEach((b, i) => { countUp($('[data-n]', b), +$('[data-n]', b).dataset.n, v => Math.round(v), 600); b.onclick = () => { S.mode = b.dataset.m; renderResults(true); }; });
   S.itin = data;
   const d = data[S.mode];
-  J.innerHTML = `<div class="summary"><div><div class="big">${hhmm(S.t)} &rarr; ${hhmm(S.t + d.total)}</div><div class="sub">${d.k} boarding${d.k === 1 ? '' : 's'} &middot; ${Math.round(d.walk / 60)} min walking &middot; ${d.wait ? 'about ' + Math.round(d.wait / 60) + ' min waiting' : 'no waiting'}</div></div><div class="fare">${egp(d.fare)} EGP</div></div><ol class="itin">${d.steps.map((s, i) => stepHtml(s, i)).join('')}</ol>`;
+  J.innerHTML = `<div class="summary"><div><div class="big">${hhmm(S.t)} &rarr; ${hhmm(S.t + d.total)}</div><div class="sub">${d.k} boarding${d.k === 1 ? '' : 's'} &middot; ${Math.round(d.walk / 60)} min walking &middot; ${d.wait ? 'about ' + Math.round(d.wait / 60) + ' min waiting' : 'no waiting'}</div></div><div class="fare" title="Estimate: see the note below">${d.farePart ? 'about ' : ''}${egp(d.fare)} EGP</div></div><ol class="itin">${d.steps.map((s, i) => stepHtml(s, i)).join('')}</ol><p class="note fare-note"><strong>What is real here.</strong> Routes, stops and one headway per route come from the 2018-19 Transport for Cairo survey; waits are half that headway (30 min at most), not observed. Fares: CTA bus (13 EGP), CTA-licensed minibus (19 EGP) and metro tickets are the official 2026 fares; <strong>microbus fares are estimated</strong> from the distance ridden (no per-km tariff is published). Walks to and from stops are at most 800 m, measured as straight line &times; 1.3.</p>`;
   $$('.step', J).forEach((el, i) => el.addEventListener('click', () => { const s = d.steps[i]; if (s.bounds) fitTo(s.bounds); if (MOBILE()) setSheet('half'); }));
   drawRoute(d, fit);
   if (MOBILE() && fit && S.sheet === 'peek') setSheet('half');
@@ -454,7 +454,7 @@ function stepHtml(s, i) {
   const delay = `style="animation-delay:${120 + i * 110}ms;--c:${s.color || ''};--ink:${s.color ? ink(s.color) : ''}"`;
   if (s.type === 'walk') return `<li class="step walk" ${delay}><div class="node">${ICON.walk}</div><div class="sbody"><div class="t">Walk ${mins(s.sec)} min</div><div class="m">${s.last ? 'to your destination' : 'to ' + nameHtml(s.toName)} &middot; ${Math.round(s.sec * 1.25 / 10) * 10} m</div></div></li>`;
   const ic = s.metro ? ICON.metro : ICON.bus;
-  return `<li class="step ride" ${delay}><div class="node">${ic}</div><div class="sbody"><div class="row1"><span class="lchip">${esc(s.short)}</span><span class="t">${esc(s.label)}</span></div><div class="m">${s.n} stop${s.n === 1 ? '' : 's'} &middot; ${mins(s.ride)} min ride &middot; wait about ${mins(s.wait)} min &middot; ${egp(s.fare)} EGP</div><div class="m">${nameHtml(s.fromName)} &rarr; ${nameHtml(s.toName)}</div></div></li>`;
+  return `<li class="step ride" ${delay}><div class="node">${ic}</div><div class="sbody"><div class="row1"><span class="lchip">${esc(s.short)}</span><span class="t">${esc(s.label)}</span></div><div class="m">${s.n} stop${s.n === 1 ? '' : 's'} &middot; ${mins(s.ride)} min ride &middot; wait about ${mins(s.wait)} min &middot; ${s.sameTicket ? 'same metro ticket' : (s.est ? 'est. ' : '') + egp(s.fare) + ' EGP'}</div><div class="m">${nameHtml(s.fromName)} &rarr; ${nameHtml(s.toName)}</div></div></li>`;
 }
 const nameHtml = n => `<span class="${isAr(n) ? 'ar' : ''}">${esc(n)}</span>`;
 
@@ -464,14 +464,14 @@ function buildItin(j) {
     if (l.type === 'walk') { const o = { type: 'walk', sec: l.sec, toName: ST[l.to].n, from: l.from, to: l.to }; steps.push(o); t += l.sec; walk += l.sec; }
     else {
       const p = P[l.pattern], w = net.window(p, t) || p.wins[0], wt = Math.min(w.h / 2, 1800), ride = Math.max(60, w.arr[l.apos] - w.dep[l.bpos]);
-      const ag = AG[p.agency]; steps.push({ type: 'ride', pattern: l.pattern, short: p.short, label: (ag?.label || p.agency) + (p.mode === 'metro' ? '' : ''), metro: p.mode === 'metro', color: p.color.startsWith('#') ? p.color : '#' + p.color, n: l.apos - l.bpos, ride, wait: wt, fare: l.fare, fromName: ST[l.from].n, toName: ST[l.to].n, bpos: l.bpos, apos: l.apos });
+      const ag = AG[p.agency]; steps.push({ type: 'ride', pattern: l.pattern, short: p.short, label: (ag?.label || p.agency) + (p.mode === 'metro' ? '' : ''), metro: p.mode === 'metro', color: p.color.startsWith('#') ? p.color : '#' + p.color, n: l.apos - l.bpos, ride, wait: wt, fare: l.fare, sameTicket: !!l.sameTicket, est: p.mode !== 'metro' && p.agency !== 'CTA' && p.agency !== 'CTA_M', fromName: ST[l.from].n, toName: ST[l.to].n, bpos: l.bpos, apos: l.apos });
       t += wt + ride; wait += wt;
     }
   });
   const da = net.access(S.B.ll[0], S.B.ll[1]).find(x => x[0] === j.destStop), fsec = da ? da[1] : hav([ST[j.destStop].lat, ST[j.destStop].lon], S.B.ll) * 1.3 / 1.25;
   steps.push({ type: 'walk', sec: fsec, last: true, from: j.destStop, toName: 'Destination' }); walk += fsec;
   const total = j.arrive - S.t, k = j.legs.filter(l => l.type === 'ride').length;
-  return { steps, total: Math.max(total, 60), fare: j.fare, k, walk, wait, destStop: j.destStop };
+  return { steps, total: Math.max(total, 60), fare: j.fare, farePart: steps.some(s => s.est), k, walk, wait, destStop: j.destStop };
 }
 
 /* ---------- route drawing ---------- */

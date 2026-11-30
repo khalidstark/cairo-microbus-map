@@ -1,8 +1,8 @@
 """Frequency-based RAPTOR (expected-wait model) over data/processed/network.json.
-Wait = min(h/2, MAX_WAIT) at each boarding. Walking = haversine * DETOUR / WALK_MS. JS twin: web/router.js (cross-tested)."""
+Wait = min(h/2, MAX_WAIT) at each boarding. Walking = haversine * DETOUR / WALK_MS; access / egress walk <= MAX_ACCESS (800 m of walking = 615 m straight-line), transfer walk <= MAX_XFER. JS twin: web/router.js (cross-tested)."""
 import json, math, numpy as np
 from scipy.spatial import cKDTree
-from common import hav, microbus_fare, metro_fare
+from common import hav, bus_fare, metro_fare, price_legs
 WALK_MS, DETOUR, MAX_ACCESS, MAX_XFER, MAX_WAIT, K = 1.25, 1.3, 800.0, 400.0, 1800.0, 4
 class Net:
     def __init__(self, path="data/processed/network.json", raw=None, walk_ms=WALK_MS, max_xfer=MAX_XFER):
@@ -28,7 +28,7 @@ class Net:
         return None
     def leg_fare(self, p, i, j):
         if p["mode"] == "metro": return metro_fare(abs(j - i))
-        return microbus_fare(p["cum_km"][j] - p["cum_km"][i])
+        return bus_fare(p["agency"], p["cum_km"][j] - p["cum_km"][i])
     def run(self, origins, t0, kmax=K, speed=1.0):
         """origins: [(stop, walk_s)] -> tau[k][stop] best arrival after k boardings, plus parents."""
         N = len(self.stops); INF = 1e12
@@ -78,14 +78,14 @@ class Net:
             if pr is None: break
             if pr[0] == "access": legs.append({"type": "walk", "to": s, "sec": pr[2]}); break
             if pr[0] == "walk": legs.append({"type": "walk", "from": pr[1], "to": s, "sec": pr[2]}); s = pr[1]; continue
-            _, pi, bp, ap = pr; p = self.pats[pi]; legs.append({"type": "ride", "pattern": pi, "from": p["stops"][bp], "to": s, "bpos": bp, "apos": ap, "fare": self.leg_fare(p, bp, ap)})
+            _, pi, bp, ap = pr; p = self.pats[pi]; legs.append({"type": "ride", "pattern": pi, "from": p["stops"][bp], "to": s, "bpos": bp, "apos": ap})
             s = p["stops"][bp]; kk -= 1
         legs.reverse()
         # walk to destination handled by caller
-        return {"k": k, "arrive": bt, "legs": legs, "fare": sum(l.get("fare", 0) for l in legs), "dest_stop": bs}
+        return {"k": k, "arrive": bt, "legs": legs, "fare": price_legs(legs, self.pats), "dest_stop": bs}
     def plan(self, o, d, t0):
         oa, da = self.access(*o), self.access(*d)
-        if not oa or not da: return {"error": "no stops within 800 m of origin or destination"}
+        if not oa or not da: return {"error": "no stop within an 800 m walk of origin or destination"}
         tau, par = self.run(oa, t0)
         js = [self.journey(tau, par, k, da, t0) for k in range(0, K + 1)]
         js = [j for j in js if j and any(l["type"] == "ride" for l in j["legs"])]

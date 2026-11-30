@@ -35,7 +35,7 @@ for (la, lb), f in top:
     if all(np.hypot(*(mid - c["mid"])) > 3000 for c in corr): corr.append(dict(mid=mid, load=f, a=int(la), b=int(lb)))
     if len(corr) == 4: break
 scen = {"baseline": BASE}
-for L in (1, 2, 3): scen[f"Metro line {L} down"] = cut(BASE, lambda a, b, p: False, keep=lambda p, L=L: p["id"] != f"METRO_L{L}_shape0" and p["id"] != f"METRO_L{L}_shape1")
+for L in (1, 2, 3): scen[f"Metro line {L} down"] = cut(BASE, lambda a, b, p: False, keep=lambda p, L=L: p["route"] != f"METRO_L{L}")
 tah = xy(30.0444, 31.2357)
 scen["Downtown metro trunk closed (1.2 km of Tahrir)"] = cut(BASE, lambda a, b, p: p["mode"] == "metro" and (np.hypot(*(sxy[a] - tah)) < 1200 or np.hypot(*(sxy[b] - tah)) < 1200))
 meta = {"downtown": dict(lat=30.0444, lon=31.2357)}

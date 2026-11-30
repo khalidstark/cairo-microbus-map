@@ -27,7 +27,7 @@
 
 <div class="map-tools">
   <div class="seg seg-pill d3-pill" role="group" aria-label="3D view">
-    <button type="button" id="d3-btn" aria-pressed="false" title="3D view: buildings, routes stacked above the city, simulated vehicles">3D</button>
+    <button type="button" id="d3-btn" aria-pressed="false" title="3D view: buildings, routes stacked above the city, simulated (not live) vehicles">3D</button>
     <button type="button" id="orbit-btn" aria-pressed="false" title="Slowly rotate the camera" hidden>Orbit</button>
   </div>
   <div class="seg seg-pill" role="group" aria-label="Map click behaviour">
@@ -90,14 +90,14 @@
         </div>
         <input id="timeRange" type="range" min="18000" max="84600" step="300" value="28800" aria-label="Custom departure time">
         <div class="ticks" aria-hidden="true"><span>05:00</span><span>12:00</span><span>18:00</span><span>23:30</span></div>
-        <p class="note time-note">Run times follow measured hourly traffic. Headways stay constant per route.</p>
+        <p class="note time-note">Run times follow TomTom's hourly car-traffic profile (a traffic-model prediction, not bus GPS). Each route has one surveyed headway all day.</p>
       </div>
 
       <div id="empty" class="empty">
         <h2>How it works</h2>
         <ol class="steps">
           <li><b>1</b><span><strong>Drop A, then B.</strong> Tap the map or search any stop, in English or Arabic.</span></li>
-          <li><b>2</b><span><strong>Pick a time.</strong> Morning, midday, the 17:30 peak or night. Headways are fixed per route; run times change with the hour from measured traffic.</span></li>
+          <li><b>2</b><span><strong>Pick a time.</strong> Morning, midday, the 17:30 peak or night. Headways are fixed per route (2018-19 survey); run times change with the hour from TomTom's car-traffic profile.</span></li>
           <li><b>3</b><span><strong>Compare.</strong> Fastest, fewest transfers or cheapest, across microbus, bus, metro and walking.</span></li>
           <li class="ev-step"><b>4</b><span><strong>Check the evidence.</strong> The Evidence tab tests transit against the car, traffic by hour, what happens if the metro fails, and whether transit deserts are real.</span></li>
         </ol>
@@ -141,7 +141,7 @@
       <div id="evLive" class="sr" role="status" aria-live="polite"></div>
     </section>
 
-    <footer class="foot">Schedules: Digital Matatus-style GTFS for Greater Cairo. Basemap: Esri, &copy; OpenStreetMap contributors. Surface temperature: Landsat 8/9 (USGS).</footer>
+    <footer class="foot">Network: Transport for Cairo survey 2018-19 (CC BY 4.0) and OpenStreetMap metro; headway-based GTFS. Microbus fares estimated; 3D vehicles simulated. Basemap: Esri, &copy; OpenStreetMap contributors. Surface temperature: Landsat 8/9 (USGS).</footer>
   </div>
 </main>
 

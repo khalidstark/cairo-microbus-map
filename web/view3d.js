@@ -65,7 +65,7 @@ function stepVehicles() {
 function setHud() {
   const h = hud(); if (!h || !veh) return;
   const hh = Math.floor(S.t / 3600) % 24, mm = Math.floor(S.t % 3600 / 60);
-  h.innerHTML = `<b>${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}</b><span>${veh.list.length.toLocaleString('en-US')} vehicles on the road</span><small>Simulated from each route's 2019 headway and run time, not live positions. Height only separates overlapping routes; columns = routes per stop.${hasTiles === false ? ' Building tiles not found: see README.' : ''}</small>`;
+  h.innerHTML = `<b>${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}</b><span>${veh.list.length.toLocaleString('en-US')} simulated vehicles</span><small>Not live positions: no vehicle tracking exists for Cairo microbuses. Each dot is generated from a route's surveyed 2018-19 headway and run time. Height only separates overlapping routes; columns = routes per stop.${hasTiles === false ? ' Building tiles not found: see README.' : ''}</small>`;
 }
 
 /* ---------- journey as a 3D arch ---------- */
