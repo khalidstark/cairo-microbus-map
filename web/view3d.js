@@ -148,7 +148,7 @@ function loadDeck() {
 }
 
 /* ---------- mode switches ---------- */
-function view3dPad() { return C.MOBILE() ? { top: 70, bottom: 200, left: 10, right: 10 } : { left: 440, top: 40, right: 40, bottom: 40 }; }
+function view3dPad() { return C.MOBILE() ? { top: 150, bottom: S.sheet === 'peek' ? 200 : Math.round(innerHeight * .52) + 10, left: 10, right: 10 } : { left: 440, top: 40, right: 40, bottom: 40 }; }
 async function set3D(v, opt = {}) {
   if (v === on) return; const btn = $('#d3-btn');
   if (v) {
