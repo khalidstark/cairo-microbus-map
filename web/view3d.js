@@ -128,7 +128,7 @@ function tick(t) {
 /* ---------- buildings ---------- */
 function addBuildings() {
   if (map.getLayer('bld-3d')) return;
-  if (!map.getSource('bld')) map.addSource('bld', { type: 'vector', tiles: [TILES], minzoom: 12, maxzoom: 14, attribution: 'Buildings: GlobalBuildingAtlas (TUM), heights estimated' });
+  if (!map.getSource('bld')) map.addSource('bld', { type: 'vector', tiles: [TILES], minzoom: 12, maxzoom: 14, bounds: [30.8048, 29.8401, 31.8569, 30.3524], attribution: 'Buildings: GlobalBuildingAtlas (TUM), heights estimated' });
   map.addLayer({ id: 'bld-3d', type: 'fill-extrusion', source: 'bld', 'source-layer': 'buildings', minzoom: 12, paint: { 'fill-extrusion-height': ['get', 'h'], 'fill-extrusion-base': 0, 'fill-extrusion-vertical-gradient': true } }, map.getLayer('hl-case') ? 'hl-case' : undefined);
   paintBuildings();
 }

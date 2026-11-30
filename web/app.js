@@ -385,8 +385,10 @@ function onMapClick(e) {
   if (!S.A) setPoint('A', ll); else if (!S.B) setPoint('B', ll); else setPoint('B', ll);
   if (MOBILE() && S.sheet === 'full') setSheet('half');
 }
+/* A tap also fires compatibility mouse events; a hover card opened by them would cover the tap point and swallow the click. */
+let lastTouch = 0; document.addEventListener('touchstart', () => { lastTouch = Date.now(); }, { capture: true, passive: true });
 function onMapHover(e) {
-  if (!ready || S.tab === 'evidence' || e.originalEvent.pointerType === 'touch') return;
+  if (!ready || S.tab === 'evidence' || e.originalEvent.pointerType === 'touch' || Date.now() - lastTouch < 1200) return;
   if (S.pinned) return;
   const f = hitLine(e.point);
   map.getCanvas().style.cursor = f ? 'pointer' : (S.inspect ? 'help' : 'crosshair');
@@ -430,8 +432,12 @@ function renderResults(fit) {
   if (!r || r.error) {
     M.hidden = true; clearRoute();
     const night = S.t >= 82800 || S.t < 21600;
-    J.innerHTML = `<div class="err"><b>No journey found</b>${esc(r?.error || 'Try other points.')}${night ? ' Few services run at this hour; try a daytime departure.' : ' Try moving a pin closer to a road served by transit, or change the time.'}</div>`;
-    S.res = r ? { ...r } : null; if (S.res) S.res.fastest = null; return;
+    let why = r?.error || 'Try other points.';
+    if (/No stops within/.test(why) && S.A && S.B) { const na = !S.net.access(S.A.ll[0], S.A.ll[1]).length, nb = !S.net.access(S.B.ll[0], S.B.ll[1]).length; why = `No mapped stop within 800 m of ${na && nb ? 'the origin or the destination' : na ? 'the origin (A)' : 'the destination (B)'}`; }
+    J.innerHTML = `<div class="err"><b>No journey found</b>${esc(why.replace(/\.$/, ''))}. ${night ? 'Few services run at this hour; try a daytime departure.' : 'Move the pin closer to a served road, or change the time.'}</div>`;
+    S.res = r ? { ...r } : null; if (S.res) S.res.fastest = null;
+    if (MOBILE() && S.sheet === 'peek') setSheet('half');   /* otherwise the message stays below the fold */
+    return;
   }
   M.hidden = false;
   const data = {}; for (const [k] of MODES) data[k] = buildItin(r[k]);

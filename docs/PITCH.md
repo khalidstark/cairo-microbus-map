@@ -41,10 +41,10 @@ Not a venture business on its own. Credible path: **donor/government-funded open
 |---|---|---|
 | 0:00-0:45 | Hook: "Most Cairenes ride a bus that is not on any map." Zoom out from a Google-style metro-only map to our orange bundle of 605 routes. | Map reveal, line widths by frequency |
 | 0:45-1:45 | The data: TfC GTFS, metro, population, TomTom; what we did not get. | Source cards, DATA_SOURCES table |
-| 1:45-3:15 | Live demo: click Giza Square to City Stars; fastest 71 min with 4 boardings vs 105 min single ride at 16 EGP; toggle Peak/Midday/Evening/Night. | Web app, itinerary chips |
+| 1:45-3:15 | Live demo: click Giza Square to City Stars; at 08:00 the fastest is 77 min with 4 boardings (31.5 EGP) vs 112 min on a single ride at 16 EGP; toggle Peak/Midday/Evening/Night. | Web app, itinerary chips |
 | 3:15-4:15 | Journey two: Helwan to Heliopolis by metro M1+M3; show fare tiers. | Animated route flow |
 | 4:15-5:30 | The surprise: TfC vs TomTom time-of-day disagreement; ML failure shown honestly. | Two curves, CV table |
-| 5:30-6:45 | Transit-desert map and district table; 5.7 M with no stop; survey-gap caveat. | Heat layer, KPI cards |
+| 5:30-6:45 | Transit-desert map and district table; 5.7 M with no stop; survey-gap caveat. Fly through the 3D mode (`?view=3d&orbit=1`); surface-temperature overlay and the shade shortlist. | Desert layer, KPI cards, 3D orbit, Evidence > Heat |
 | 6:45-7:45 | OR models: MILP places 150 stops, 2.2 M people; rationalisation; frequency allocation. | Gap lines, bar compare |
 | 7:45-8:30 | Accessibility gap: 13 of 602 routes flagged. | Step-free coverage figure |
 | 8:30-9:30 | Business model: B2G + API, honest verdict and risks. | Revenue/risks slide |
